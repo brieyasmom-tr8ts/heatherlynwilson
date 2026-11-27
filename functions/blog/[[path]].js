@@ -6,6 +6,10 @@
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  // The blog listing page itself (/blog, which blog.html is served as).
+  if (/^\/blog\/?$/.test(url.pathname) && context.request.method === "GET") {
+    return addDuePostsToListing(context, url);
+  }
   const match = url.pathname.match(/^\/blog\/([a-z0-9-]+)\.html$/);
   if (!match) return context.next();
 
@@ -140,4 +144,96 @@ function esc(s) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+// Blog listing (Heather, November 27 2026). The static blog.html only gets a
+// new post's card when the GitHub publish workflow runs, and GitHub has been
+// starting that workflow 5 to 12 hours late, so the 8:05am email went out
+// while the post was missing from the blog page until afternoon. This adds
+// every post whose publish date has arrived (from 7:00am Eastern, the same
+// hold publish_queue.py uses) and that blog.html does not list yet, on the
+// server, so the page is right as served, including for tools that do not run
+// scripts. Once the workflow catches up, the card is in the static file and
+// nothing is added. If anything here fails, the page is served unchanged.
+const PUBLISH_HOUR_ET = 7;
+
+function easternNow() {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/New_York",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hour12: false,
+    }).formatToParts(new Date()).map((p) => [p.type, p.value])
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) % 24 };
+}
+
+function displayDate(iso) {
+  const months = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${months[m - 1]} ${d}, ${y}`;
+}
+
+// Same markup as CARD_TEMPLATE in scripts/publish_queue.py. Title and excerpt
+// go in raw there too, because they carry real HTML entities.
+function listingCard(slug, data) {
+  const category = data.category || "Highlighted";
+  const cat = category.trim().toLowerCase().replace(/\s+/g, "-");
+  const title = String(data.card_title || data.title || "").replace(/^Highlighted:\s*/, "");
+  return `<a href="blog/${slug}.html" class="post-card" data-cat="${cat}" data-date="${data.publish_date}">
+<div class="post-meta">
+<span class="category-tag ${cat}">${category}</span>
+<span class="divider"></span>
+<span class="date">${data.date_display || displayDate(data.publish_date)}</span>
+</div>
+<h2>${title}</h2>
+<p class="excerpt">${data.excerpt || ""}</p>
+<span class="read-more">Read post &rarr;</span>
+</a>
+`;
+}
+
+async function addDuePostsToListing(context, url) {
+  const res = await context.next();
+  let original = null;
+  try {
+    if (!res.ok || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+    const now = easternNow();
+    const schedRes = await context.env.ASSETS.fetch(new URL("/content-queue/schedule.json", url.origin));
+    if (!schedRes.ok) return res;
+    const posts = ((await schedRes.json()) || {}).posts || [];
+    const due = posts.filter((p) => p && p.slug && /^[a-z0-9-]+$/.test(p.slug) && p.publish_date &&
+      (p.publish_date < now.date || (p.publish_date === now.date && now.hour >= PUBLISH_HOUR_ET)));
+    if (!due.length) return res;
+
+    original = await res.text();
+    let html = original;
+    // Oldest first, each inserted at the top of its grid, so the newest ends up first.
+    due.sort((a, b) => a.publish_date.localeCompare(b.publish_date));
+    for (const p of due) {
+      if (html.includes(`href="blog/${p.slug}.html"`)) continue; // already published
+      const q = await context.env.ASSETS.fetch(new URL(`/content-queue/${p.slug}.json`, url.origin));
+      if (!q.ok) continue;
+      const data = await q.json();
+      if (!data.publish_date) data.publish_date = p.publish_date;
+      const cat = (data.category || "Highlighted").trim().toLowerCase().replace(/\s+/g, "-");
+      const section = html.indexOf(`<div class="category-section" data-category="${cat}">`);
+      if (section === -1) continue;
+      const gridTag = '<div class="posts-grid">';
+      const grid = html.indexOf(gridTag, section);
+      if (grid === -1) continue;
+      const at = grid + gridTag.length;
+      html = html.slice(0, at) + "\n\n" + listingCard(p.slug, data) + html.slice(at);
+    }
+    const headers = new Headers(res.headers);
+    headers.delete("content-length");
+    headers.set("cache-control", "no-cache");
+    return new Response(html, { status: res.status, headers });
+  } catch (e) {
+    if (original === null) return res;
+    const headers = new Headers(res.headers);
+    headers.delete("content-length");
+    return new Response(original, { status: res.status, headers });
+  }
 }

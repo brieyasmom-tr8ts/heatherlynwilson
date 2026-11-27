@@ -193,9 +193,21 @@ All times UTC.
 
 Blog posts publish from a separate workflow, `publish-blog.yml`, with **six**
 cron entries on Mon/Wed/Fri. The extra five are fallbacks because GitHub's
-scheduled runs are routinely late. `publish_queue.py` holds off until 8:30am
+scheduled runs are routinely late. `publish_queue.py` holds off until 7:00am
 Eastern regardless of which one fires, generates Facebook share images, writes
 `feed.xml`, and commits the result back to the repo.
+
+**GitHub starts these runs hours late, so the blog page does not wait for
+them** (November 27, 2026). Through November 2026 the first scheduled run
+started 5 to 12 hours late every time (published at 1-5pm Eastern), while the
+8:05am email went out on time, so the post was in the email but missing from
+the blog page. `functions/blog/[[path]].js` now also handles `/blog` itself:
+from 7:00am Eastern on a post's date it adds the card for any post in
+`schedule.json` whose date has arrived and that `blog.html` does not list yet,
+in the served HTML (so Muse sees it too). The post page was already covered by
+the same file's fallback renderer. When the workflow catches up, the static card
+is there and nothing is added. Still late until the workflow runs: the static
+post file, `feed.xml`, the post count, and prev/next links on older posts.
 
 ### One-time tasks
 

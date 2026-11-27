@@ -36,7 +36,7 @@ ET = ZoneInfo("America/New_York")
 # Monday=0 ... Sunday=6. Heather publishes Mon / Wed / Fri.
 PUBLISH_WEEKDAYS = {0, 2, 4}
 
-# Posts go live at 8:30am Eastern. A run before this time holds off.
+# Posts go live at 7:00am Eastern. A run before this time holds off.
 PUBLISH_HOUR_ET = 7
 PUBLISH_MINUTE_ET = 0
 
