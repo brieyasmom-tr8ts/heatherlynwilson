@@ -448,11 +448,39 @@
 
 <main>
 
+<!-- XMAS-2026 START (gift 1 of 3: styles + auto-off at Jan 1, 2027 Eastern; delete all three gift blocks to remove) -->
+<style>
+.xmas-gift-tag{display:inline-block;margin:0 0 18px;padding:7px 16px 7px 14px;border:1.5px dashed #c8a365;border-radius:6px;background:#fff;color:#2f5d3a;font-family:'Lora',serif;font-style:italic;font-size:15px;}
+.xmas-gift-tag::before{content:"\2726";color:#c8a365;margin-right:9px;font-style:normal;}
+.xmas-gift{padding:72px 0;background:linear-gradient(#f1f5ef,#f8f6ee);border-top:3px solid #c8a365;border-bottom:3px solid #c8a365;text-align:center;}
+.xmas-gift h2{margin:0 0 12px;}
+.xmas-gift-lead{max-width:600px;margin:0 auto 36px;font-size:18px;line-height:1.7;color:var(--ink-soft);}
+.xmas-gift-tags{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:900px;margin:0 auto 34px;}
+.xmas-gift-card{position:relative;background:#fff;border:1.5px dashed #c8a365;border-radius:10px;padding:46px 22px 26px;text-align:center;}
+.xmas-gift-card::before{content:"";position:absolute;top:16px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#2f5d3a;box-shadow:0 0 0 3px #f1f5ef;}
+.xmas-gift-card h3{margin:0 0 8px;font-family:'Lora',serif;font-size:19px;color:#2f5d3a;}
+.xmas-gift-card p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+.xmas-gift-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.xmas-gift-btns a{display:inline-block;padding:14px 26px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;}
+.xmas-gift-btns .gift-main{background:#b85638;color:#fff;}
+.xmas-gift-btns .gift-alt{background:#fff;color:#2f5d3a;border:1.5px solid #2f5d3a;}
+.xmas-gift-note{margin:18px auto 0;max-width:520px;font-size:13px;color:var(--ink-quiet);}
+.xmas-cover{position:relative;max-width:320px;margin:0 auto;}
+@media (max-width:760px){.xmas-gift-tags{grid-template-columns:1fr;}}
+html:not(.xmas-off) .xmas-cover{position:relative;}
+html:not(.xmas-off) .xmas-cover::after{content:"";position:absolute;top:-40px;left:50%;width:110px;height:64px;margin-left:-55px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%2270%22%20viewBox%3D%220%200%20120%2070%22%3E%3Cpath%20d%3D%22M56%2044L40%2068L52%2063L59%2070Z%22%20fill%3D%22%23b85638%22%20stroke%3D%22%238d3e26%22%20stroke-width%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M64%2044L80%2068L68%2063L61%2070Z%22%20fill%3D%22%23b85638%22%20stroke%3D%22%238d3e26%22%20stroke-width%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M60%2038C30%206%204%2020%2013%2041C20%2057%2046%2050%2060%2038Z%22%20fill%3D%22%23b85638%22%20stroke%3D%22%238d3e26%22%20stroke-width%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M60%2038C90%206%20116%2020%20107%2041C100%2057%2074%2050%2060%2038Z%22%20fill%3D%22%23b85638%22%20stroke%3D%22%238d3e26%22%20stroke-width%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M58%2037C40%2019%2022%2024%2022%2037%22%20fill%3D%22none%22%20stroke%3D%22%23c8a365%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M62%2037C80%2019%2098%2024%2098%2037%22%20fill%3D%22none%22%20stroke%3D%22%23c8a365%22%20stroke-width%3D%221.2%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2240%22%20rx%3D%228%22%20ry%3D%227.5%22%20fill%3D%22%238d3e26%22%20stroke%3D%22%23c8a365%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E") no-repeat center/contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28));pointer-events:none;z-index:3;}
+.xmas-off .xmas-gift,.xmas-off .xmas-gift-tag{display:none;}
+</style>
+<script>(function(){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric'}).format(new Date());if(+p>=2027)document.documentElement.classList.add('xmas-off');}catch(e){}})();</script>
+<!-- XMAS-2026 END (gift 1 of 3) -->
 <!-- 1. HERO -->
 <section class="bts-hero">
 <div class="wrap">
 <div class="bts-hero-grid">
 <div>
+<!-- XMAS-2026 START (gift 2 of 3: gift tag above the title) -->
+<div class="xmas-gift-tag">A Christmas gift for the woman on your list</div>
+<!-- XMAS-2026 END (gift 2 of 3) -->
 <div class="bts-eyebrow">Available Now</div>
 <h1 class="bts-title">Built to Shine</h1>
 <p class="bts-subtitle">For the Woman Leading with Faith in the Business World</p>
@@ -477,7 +505,7 @@
 </div>
 </div>
 
-<img src="images/cover-built-to-shine.png" alt="Built to Shine by Heather Lyn Wilson, book cover" style="display:block;margin:0 auto;max-width:320px;width:100%;border-radius:4px;box-shadow:8px 12px 32px rgba(0,0,0,0.15);" loading="eager">
+<div class="xmas-cover"><img src="images/cover-built-to-shine.png" alt="Built to Shine by Heather Lyn Wilson, book cover" style="display:block;margin:0 auto;max-width:320px;width:100%;border-radius:4px;box-shadow:8px 12px 32px rgba(0,0,0,0.15);" loading="eager"></div>
 </div>
 </div>
 </section>
@@ -502,6 +530,25 @@
 </div>
 </div>
 </section>
+
+<!-- XMAS-2026 START (gift 3 of 3: Give it this Christmas section) -->
+<section class="xmas-gift">
+<div class="wrap">
+<h2>Give it this Christmas</h2>
+<p class="xmas-gift-lead">Built to Shine makes a good gift for the woman in your life who leads, at work, at church, or at her kitchen table.</p>
+<div class="xmas-gift-tags">
+<div class="xmas-gift-card"><h3>For the woman who leads</h3><p>A friend, a sister, a boss, or a daughter just starting out.</p></div>
+<div class="xmas-gift-card"><h3>For your small group or team</h3><p>Ten chapters, ten lies, and plenty to talk about together.</p></div>
+<div class="xmas-gift-card"><h3>For yourself</h3><p>You are allowed to put it on your own list too.</p></div>
+</div>
+<div class="xmas-gift-btns">
+<a class="gift-main" href="/api/track?item=bts-gift-print&amp;url=https%3A%2F%2Fa.co%2Fd%2F00UtGmn6" target="_blank" rel="noopener">Give the Paperback or Hardcover</a>
+<a class="gift-alt" href="/api/track?item=bts-gift-kindle&amp;url=https%3A%2F%2Fa.co%2Fd%2F078SQHfT" target="_blank" rel="noopener">Or give the Kindle edition</a>
+</div>
+<p class="xmas-gift-note">Delivery dates are on Amazon, so check them before you count on it arriving by Christmas.</p>
+</div>
+</section>
+<!-- XMAS-2026 END (gift 3 of 3) -->
 
 <!-- 2. BOOK INTRODUCTION -->
 <section class="bts-section">
