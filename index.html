@@ -588,15 +588,20 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://heatherlynwilson.com/images/og-default.jpg">
-<!-- XMAS-2026 START (1 of 4: styles + auto-off). To take down: delete every block between XMAS-2026 START and XMAS-2026 END (4 places in this file). It also switches itself off after Dec 31, 2026 Eastern. -->
+<!-- XMAS-2026 START (1 of 3: styles + auto-off). To take down: delete every block between XMAS-2026 START and XMAS-2026 END (3 places in this file). It also switches itself off after Dec 31, 2026 Eastern. -->
 <style id="xmas-2026">
-.xmas-sprig{display:block;width:96px;height:auto;margin:0 auto 14px;--sp-stem:#c8a365;--sp-leaf:#2f5d3a;}
-.xmas-sprig-inline{display:inline-block;width:54px;height:auto;vertical-align:middle;margin-left:10px;--sp-stem:#2f5d3a;--sp-leaf:#2f5d3a;}
-.xmas-greeting{text-align:center;padding:44px 20px 48px;background:var(--bg);}
-.xmas-greeting p{margin:0;font-family:'Lora',serif;font-size:19px;line-height:1.6;color:var(--ink-soft);}
+.xmas-band{height:34px;background:#2f5d3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='34'%3E%3Cpath d='M0 8Q18 28 36 8Q54 28 72 8' fill='none' stroke='%23c8a365' stroke-width='1.6'/%3E%3Ccircle cx='18' cy='17' r='3' fill='%23b85638'/%3E%3Ccircle cx='54' cy='17' r='3' fill='%23b85638'/%3E%3Ccircle cx='0' cy='8' r='3' fill='%23c8a365'/%3E%3Ccircle cx='72' cy='8' r='3' fill='%23c8a365'/%3E%3Cpath d='M36 1L38 6L43 8L38 10L36 15L34 10L29 8L34 6Z' fill='%23c8a365'/%3E%3C/svg%3E") repeat-x center;}
+.xmas-greeting{position:relative;background:#2f5d3a;text-align:center;padding:64px 20px 56px;}
+.xmas-greeting::before{content:"";position:absolute;left:0;right:0;top:0;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='34'%3E%3Cpath d='M0 8Q18 28 36 8Q54 28 72 8' fill='none' stroke='%23c8a365' stroke-width='1.6'/%3E%3Ccircle cx='18' cy='17' r='3' fill='%23b85638'/%3E%3Ccircle cx='54' cy='17' r='3' fill='%23b85638'/%3E%3Ccircle cx='0' cy='8' r='3' fill='%23c8a365'/%3E%3Ccircle cx='72' cy='8' r='3' fill='%23c8a365'/%3E%3Cpath d='M36 1L38 6L43 8L38 10L36 15L34 10L29 8L34 6Z' fill='%23c8a365'/%3E%3C/svg%3E") repeat-x center;}
+.xmas-greeting p{margin:0;font-family:'Lora',serif;font-size:clamp(20px,3vw,26px);line-height:1.5;color:#faf6ef;}
+.xmas-greeting p::before,.xmas-greeting p::after{content:"\2726";color:#c8a365;font-size:.7em;margin:0 14px;vertical-align:middle;}
+html:not(.xmas-off) .challenges-home{background:linear-gradient(#f1f5ef,#f8f6ee);border-top:3px solid #c8a365;border-bottom:3px solid #c8a365;}
 html:not(.xmas-off) .challenges-home-text .section-eyebrow{color:#2f5d3a;}
+html:not(.xmas-off) .challenges-home-text .section-eyebrow::before{content:"\2726\00a0";color:#c8a365;}
 html:not(.xmas-off) .challenges-home-benefits li::before{background:#2f5d3a;}
-html:not(.xmas-off) .challenges-home-quote{border-left-color:#2f5d3a;}
+html:not(.xmas-off) .challenges-home-quote{border-left-color:#2f5d3a;background:#fff;}
+html:not(.xmas-off) .hero-tagline::before{content:"\2726\00a0";color:#c8a365;}
+html:not(.xmas-off) .hero-tagline::after{content:"\00a0\2726";color:#c8a365;}
 .xmas-off .xmas-only{display:none;}
 </style>
 <script>(function(){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric'}).format(new Date());if(+p>=2027)document.documentElement.classList.add('xmas-off');}catch(e){}})();</script>
@@ -641,34 +646,16 @@ html:not(.xmas-off) .challenges-home-quote{border-left-color:#2f5d3a;}
 
 <main>
 
+<!-- XMAS-2026 START (2 of 4: garland band above the hero) -->
+<div class="xmas-band xmas-only" aria-hidden="true"></div>
+<!-- XMAS-2026 END (2 of 4) -->
 <!-- ========== HERO ========== -->
 <section class="hero">
 <div class="wrap-wide">
 <div class="hero-grid">
 <div class="hero-text">
 <div class="hero-tagline">KNOW → GO</div>
-<!-- XMAS-2026 START (2 of 4: hero sprig, also defines the shared sprig drawing) -->
-<svg class="xmas-sprig xmas-only" viewBox="0 0 120 36" role="img" aria-label="" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<defs><g id="xmas-sprig-art">
-<path d="M6 19 Q60 14 112 18" stroke="var(--sp-stem)" stroke-width="1.2"/>
-<g stroke="var(--sp-stem)" stroke-width="1">
-<path d="M22 18.3 L30 9"/><path d="M22 18.3 L30 28"/>
-<path d="M38 17.8 L46 8.5"/><path d="M38 17.8 L46 27.5"/>
-<path d="M54 17.4 L62 8"/><path d="M54 17.4 L62 27"/>
-<path d="M70 17 L77 9"/><path d="M70 17 L77 26"/>
-<path d="M86 17.2 L92 10.5"/><path d="M86 17.2 L92 24.5"/>
-</g>
-<g fill="var(--sp-leaf)" stroke="none">
-<path d="M30 9 q3 -5 8 -6 q-1 5 -8 6z"/><path d="M30 28 q3 5 8 6 q-1 -5 -8 -6z"/>
-<path d="M46 8.5 q3 -5 8 -6 q-1 5 -8 6z"/><path d="M46 27.5 q3 5 8 6 q-1 -5 -8 -6z"/>
-<path d="M62 8 q3 -5 8 -6 q-1 5 -8 6z"/><path d="M62 27 q3 5 8 6 q-1 -5 -8 -6z"/>
-<path d="M77 9 q3 -4 7 -5 q-1 4 -7 5z"/><path d="M77 26 q3 4 7 5 q-1 -4 -7 -5z"/>
-<path d="M92 10.5 q2 -3 6 -4 q-1 3 -6 4z"/><path d="M92 24.5 q2 3 6 4 q-1 -3 -6 -4z"/>
-<path d="M112 18 q-4 -3 -9 -2 q2 3 9 2z"/>
-</g></g></defs>
-<use href="#xmas-sprig-art"/>
-</svg>
-<!-- XMAS-2026 END (2 of 4) -->
+
 <h1>Read the Bible for yourself.<br>Know what it says.</h1>
 <p class="hero-intro">If your Bible reading has become one verse, two minutes, and a check mark, you're not alone. I've been there too. I'm Heather, and I'm inviting you to open God's Word with me&mdash;to read it for yourself, know what it says, and grow in confident faith one day at a time.</p>
 <div class="hero-buttons">
@@ -708,7 +695,7 @@ html:not(.xmas-off) .challenges-home-quote{border-left-color:#2f5d3a;}
 <div class="wrap">
 <div class="challenges-home-grid">
 <div class="challenges-home-text">
-<div class="section-eyebrow">Free Monthly Bible Challenges<!-- XMAS-2026 START (3 of 4: challenge sprig; its pine colors are in the style block) --><svg class="xmas-sprig-inline xmas-only" viewBox="0 0 120 36" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#xmas-sprig-art"/></svg><!-- XMAS-2026 END (3 of 4) --></div>
+<div class="section-eyebrow">Free Monthly Bible Challenges</div>
 <h2>Stop checking the box. Start knowing the Bible.</h2>
 <p>These are not devotionals with a verse added to someone else's thoughts. Each challenge puts the Bible itself in front of you and helps you build a rhythm of reading it for yourself.</p>
 <p>A new challenge opens every month, and every previous challenge remains available. Join women reading the current challenge together or choose one from the library and begin today.</p>
@@ -931,7 +918,7 @@ html:not(.xmas-off) .challenges-home-quote{border-left-color:#2f5d3a;}
 
 </main>
 
-<!-- XMAS-2026 START (4 of 4: greeting line above the footer) -->
+<!-- XMAS-2026 START (4 of 4: greeting band above the footer) -->
 <div class="xmas-greeting xmas-only"><p>Merry Christmas from my house to yours. &mdash; Heather</p></div>
 <!-- XMAS-2026 END (4 of 4) -->
 
