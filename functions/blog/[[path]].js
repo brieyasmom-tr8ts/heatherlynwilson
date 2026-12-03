@@ -126,6 +126,7 @@ ${questionBlock}
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="../js/engagement.js?v=6"></script>
+<script src="/js/xmas-2026.js?v=1" defer></script><!-- XMAS-2026 -->
 </body>
 </html>`;
 
