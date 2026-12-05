@@ -1065,10 +1065,11 @@ one of the two does anything. Before this, every send ran an hour early from Nov
 March (challenge emails 5:05am, blog email 7:05am). Changing a cron string means changing
 the matching `event.cron` check in `src/index.js` too.
 
-**The Thursday/Sunday 6:05pm promo has not been posting since August 2026**, by the code:
-the Beatitudes recruitment branch (`beatEveningEmail`) catches that minute first and the
-promo never runs. Left that way on purpose pending Heather's decision. `/api/diag` key
-`promo dates` lists the days the promo actually posted.
+**The Thursday/Sunday 6:05pm promo did not post from August to December 5, 2026**:
+the Beatitudes recruitment branch (`beatEveningEmail`) caught that minute first. The diag
+confirmed it (promo dates since October 3 were only Tuesdays and Saturdays). Heather asked
+for it back on December 5; it now runs inside that branch. `/api/diag` key `promo dates`
+lists the days the promo actually posted.
 
 ### Facebook
 - Page ID: 1522539041374773, via Graph API

@@ -121,11 +121,12 @@ export default {
       if (beatSocial) {
         try { await postBeatitudesRecruitment(env); } catch (e) { console.error("Beat recruit social error:", e.message); }
       } else if (beatEveningEmail) {
-        // This branch also swallowed the Thursday/Sunday 6:05pm promo below
-        // from August on, so that promo has not been posting. Kept that way on
-        // purpose until Heather decides whether she wants it back (December 5
-        // 2026); /api/diag "promo dates" shows which days have posted.
+        // From August to December 2026 this branch swallowed the Thursday/Sunday
+        // 6:05pm promo, so it never posted. Heather asked for it back
+        // (December 5 2026), so it runs here. /api/diag "promo dates" shows
+        // which days have posted.
         try { await sendBeatitudesRecruitment(env); } catch (e) {}
+        if (etH === 18 && (day === 0 || day === 4)) await postFbPromo(env);
         if (etH === 18) { try { await sendBlogNotification(env); } catch (e) {} } // blog retry slot
       } else if (nightNudge) {
         await sendFirstDaysNudge(env);
