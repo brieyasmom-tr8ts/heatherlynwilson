@@ -448,11 +448,39 @@
 
 <main>
 
+<!-- XMAS-2026 START (gift 1 of 3: styles + auto-off at Jan 1, 2027 Eastern; delete all three gift blocks to remove) -->
+<style>
+.xmas-gift-tag{display:inline-block;margin:0 0 18px;padding:7px 16px 7px 14px;border:1.5px dashed #c8a365;border-radius:6px;background:#fff;color:#2f5d3a;font-family:'Lora',serif;font-style:italic;font-size:15px;}
+.xmas-gift-tag::before{content:"\2726";color:#c8a365;margin-right:9px;font-style:normal;}
+.xmas-gift{padding:72px 0;background:linear-gradient(#f1f5ef,#f8f6ee);border-top:3px solid #c8a365;border-bottom:3px solid #c8a365;text-align:center;}
+.xmas-gift h2{margin:0 0 12px;}
+.xmas-gift-lead{max-width:600px;margin:0 auto 36px;font-size:18px;line-height:1.7;color:var(--ink-soft);}
+.xmas-gift-tags{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:900px;margin:0 auto 34px;}
+.xmas-gift-card{position:relative;background:#fff;border:1.5px dashed #c8a365;border-radius:10px;padding:46px 22px 26px;text-align:center;}
+.xmas-gift-card::before{content:"";position:absolute;top:16px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#2f5d3a;box-shadow:0 0 0 3px #f1f5ef;}
+.xmas-gift-card h3{margin:0 0 8px;font-family:'Lora',serif;font-size:19px;color:#2f5d3a;}
+.xmas-gift-card p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+.xmas-gift-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.xmas-gift-btns a{display:inline-block;padding:14px 26px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;}
+.xmas-gift-btns .gift-main{background:#b85638;color:#fff;}
+.xmas-gift-btns .gift-alt{background:#fff;color:#2f5d3a;border:1.5px solid #2f5d3a;}
+.xmas-gift-note{margin:18px auto 0;max-width:520px;font-size:13px;color:var(--ink-quiet);}
+.xmas-cover{position:relative;max-width:320px;margin:0 auto;}
+@media (max-width:760px){.xmas-gift-tags{grid-template-columns:1fr;}}
+html:not(.xmas-off) .xmas-cover{position:relative;}
+html:not(.xmas-off) .xmas-cover::after{content:"";position:absolute;top:-40px;left:50%;width:130px;height:78px;margin-left:-65px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22150%22%20height%3D%2290%22%20viewBox%3D%220%200%20150%2090%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e3917a%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23c0583b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237d311f%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22b%22%20x1%3D%221%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e3917a%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23c0583b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237d311f%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22c%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236b2a1a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b3523a%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22t%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23b85638%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237d311f%22%2F%3E%3C%2FlinearGradient%3E%0A%3CradialGradient%20id%3D%22k%22%20cx%3D%22.38%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e8957c%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23b3452c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236b2a1a%22%2F%3E%3C%2FradialGradient%3E%0A%3C%2Fdefs%3E%0A%3Cpath%20d%3D%22M69%2047C61%2060%2050%2072%2037%2086L51%2081L55%2090C61%2076%2069%2063%2077%2049Z%22%20fill%3D%22url(%23t)%22%20stroke%3D%22%236b2a1a%22%20stroke-width%3D%22.6%22%2F%3E%0A%3Cpath%20d%3D%22M81%2047C89%2060%20100%2072%20113%2086L99%2081L95%2090C89%2076%2081%2063%2073%2049Z%22%20fill%3D%22url(%23t)%22%20stroke%3D%22%236b2a1a%22%20stroke-width%3D%22.6%22%2F%3E%0A%3Cpath%20d%3D%22M66%2050C60%2061%2052%2071%2044%2080%22%20fill%3D%22none%22%20stroke%3D%22%23e3917a%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%221.2%22%2F%3E%0A%3Cpath%20d%3D%22M84%2050C90%2061%2098%2071%20106%2080%22%20fill%3D%22none%22%20stroke%3D%22%23e3917a%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%221.2%22%2F%3E%0A%3Cpath%20d%3D%22M75%2041C52%206%208%208%209%2038C11%2063%2057%2060%2075%2043Z%22%20fill%3D%22url(%23a)%22%20stroke%3D%22%236b2a1a%22%20stroke-width%3D%22.6%22%2F%3E%0A%3Cpath%20d%3D%22M75%2041C97%206%20142%208%20141%2038C139%2063%2093%2060%2075%2043Z%22%20fill%3D%22url(%23b)%22%20stroke%3D%22%236b2a1a%22%20stroke-width%3D%22.6%22%2F%3E%0A%3Cpath%20d%3D%22M73%2041C55%2024%2027%2024%2024%2037C22%2049%2052%2052%2073%2043Z%22%20fill%3D%22url(%23c)%22%2F%3E%0A%3Cpath%20d%3D%22M77%2041C95%2024%20123%2024%20126%2037C128%2049%2098%2052%2077%2043Z%22%20fill%3D%22url(%23c)%22%2F%3E%0A%3Cpath%20d%3D%22M68%2034C52%2012%2022%2014%2015%2033%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M82%2034C98%2012%20128%2014%20135%2033%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M40%2049C28%2055%2018%2052%2013%2044%22%20fill%3D%22none%22%20stroke%3D%22%235a2314%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%221%22%2F%3E%0A%3Cpath%20d%3D%22M110%2049C122%2055%20132%2052%20137%2044%22%20fill%3D%22none%22%20stroke%3D%22%235a2314%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%221%22%2F%3E%0A%3Cellipse%20cx%3D%2275%22%20cy%3D%2242%22%20rx%3D%2211%22%20ry%3D%2210%22%20fill%3D%22url(%23k)%22%20stroke%3D%22%235a2314%22%20stroke-width%3D%22.7%22%2F%3E%0A%3Cpath%20d%3D%22M69%2037C72%2034%2078%2034%2081%2037%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M70%2046C73%2049%2077%2049%2080%2046%22%20fill%3D%22none%22%20stroke%3D%22%234a1c10%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221%22%2F%3E%0A%3C%2Fsvg%3E") no-repeat center/contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));pointer-events:none;z-index:3;}
+.xmas-off .xmas-gift,.xmas-off .xmas-gift-tag{display:none;}
+</style>
+<script>(function(){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric'}).format(new Date());if(+p>=2027)document.documentElement.classList.add('xmas-off');}catch(e){}})();</script>
+<!-- XMAS-2026 END (gift 1 of 3) -->
 <!-- 1. HERO -->
 <section class="bts-hero">
 <div class="wrap">
 <div class="bts-hero-grid">
 <div>
+<!-- XMAS-2026 START (gift 2 of 3: gift tag above the title) -->
+<div class="xmas-gift-tag">A Christmas gift for the woman on your list</div>
+<!-- XMAS-2026 END (gift 2 of 3) -->
 <div class="bts-eyebrow">Available Now</div>
 <h1 class="bts-title">Built to Shine</h1>
 <p class="bts-subtitle">For the Woman Leading with Faith in the Business World</p>
@@ -477,7 +505,7 @@
 </div>
 </div>
 
-<img src="images/cover-built-to-shine.png" alt="Built to Shine by Heather Lyn Wilson, book cover" style="display:block;margin:0 auto;max-width:320px;width:100%;border-radius:4px;box-shadow:8px 12px 32px rgba(0,0,0,0.15);" loading="eager">
+<div class="xmas-cover"><img src="images/cover-built-to-shine.png" alt="Built to Shine by Heather Lyn Wilson, book cover" style="display:block;margin:0 auto;max-width:320px;width:100%;border-radius:4px;box-shadow:8px 12px 32px rgba(0,0,0,0.15);" loading="eager"></div>
 </div>
 </div>
 </section>
@@ -502,6 +530,25 @@
 </div>
 </div>
 </section>
+
+<!-- XMAS-2026 START (gift 3 of 3: Give it this Christmas section) -->
+<section class="xmas-gift">
+<div class="wrap">
+<h2>Give it this Christmas</h2>
+<p class="xmas-gift-lead">Built to Shine makes a good gift for the woman in your life who leads, at work, at church, or at her kitchen table.</p>
+<div class="xmas-gift-tags">
+<div class="xmas-gift-card"><h3>For the woman who leads</h3><p>A friend, a sister, a boss, or a daughter just starting out.</p></div>
+<div class="xmas-gift-card"><h3>For your small group or team</h3><p>Ten chapters, ten lies, and plenty to talk about together.</p></div>
+<div class="xmas-gift-card"><h3>For yourself</h3><p>You are allowed to put it on your own list too.</p></div>
+</div>
+<div class="xmas-gift-btns">
+<a class="gift-main" href="/api/track?item=bts-gift-print&amp;url=https%3A%2F%2Fa.co%2Fd%2F00UtGmn6" target="_blank" rel="noopener">Give the Paperback or Hardcover</a>
+<a class="gift-alt" href="/api/track?item=bts-gift-kindle&amp;url=https%3A%2F%2Fa.co%2Fd%2F078SQHfT" target="_blank" rel="noopener">Or give the Kindle edition</a>
+</div>
+<p class="xmas-gift-note">Delivery dates are on Amazon, so check them before you count on it arriving by Christmas.</p>
+</div>
+</section>
+<!-- XMAS-2026 END (gift 3 of 3) -->
 
 <!-- 2. BOOK INTRODUCTION -->
 <section class="bts-section">
@@ -757,5 +804,6 @@ function btsSend(prefix, token) {
 <script src="/js/tracker.js?v=2" async></script>
 <script src="/js/cookies.js?v=1" defer></script>
 <script src="/js/email-hint.js" defer></script>
+<script src="/js/xmas-2026.js?v=1" defer></script><!-- XMAS-2026 -->
 </body>
 </html>
