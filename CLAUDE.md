@@ -189,7 +189,7 @@ All times UTC.
 | --- | --- | --- |
 | `5 10 * * *` | 6:05am | Challenge emails, then special/drip/follow-up/comeback emails, Heather's digest, group digests, Beatitudes recruitment |
 | `5 12 * * *` | 8:05am | Blog notification email (which also posts the blog to Facebook) and the traffic digest |
-| `5,23,30,45` on hours `1,2,3,4,5,6,7,8,9,11,12,15,20,22,23` | various | One shared trigger for everything else. Hours 3-9 and 11 were added October 1, 2026 so one-time tasks run (and can be checked) overnight before the 6:05am send; nothing else matches those hours. It branches on hour **and minute**, because matching on hour alone once posted the same thing three times. Covers Facebook promos, Saturday gift posts, the 9pm/10pm nudges, streak savers, and blog-email retries |
+| `5,23,30,45` on hours `0,1,2,3,4,5,6,7,8,9,11,12,13,15,20,22,23` | various | One shared trigger for everything else. Hours 3-9 and 11 were added October 1, 2026 so one-time tasks run (and can be checked) overnight before the 6:05am send; nothing else matches those hours. It branches on hour **and minute**, because matching on hour alone once posted the same thing three times. Covers Facebook promos, Saturday gift posts, the 9pm/10pm nudges, streak savers, and blog-email retries |
 
 Blog posts publish from a separate workflow, `publish-blog.yml`, with **six**
 cron entries on Mon/Wed/Fri. The extra five are fallbacks because GitHub's
@@ -1047,6 +1047,17 @@ only list that is guaranteed current.
 ## Social Auto-Posting
 
 All social posts run in the cron worker. Blog, promo, and gift posts cross-post to all three platforms.
+
+**Add to Cart Saturday posts (fixed December 5, 2026).** Rows in `gift_posts` post when
+`scheduled_date` equals today's Eastern date and the slot matches, at 8:23am and 7:45pm
+Eastern; the worker checks Eastern time, and hours 0 and 13 UTC were added to the shared
+cron for the winter times. Before this they were fixed UTC times, so from November 1 they
+went out an hour early. The admin used to build each Saturday from the clock time through
+`toISOString()`, which turned every Saturday into Sunday after 7pm Eastern; it now uses
+plain date arithmetic (`giftAddDays`), labels show the real weekday, and `/api/gift-posts`
+refuses a non-Saturday date. `/api/diag` key `gift posts` lists the stored dates and
+whether each posted. Other social posts (promos, nudges) still use fixed UTC times and
+run an hour early in winter.
 
 ### Facebook
 - Page ID: 1522539041374773, via Graph API
