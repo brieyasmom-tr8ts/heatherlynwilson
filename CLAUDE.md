@@ -93,7 +93,10 @@ heatherlynwilson/
 ├── index.html              # Home page
 ├── about.html              # About Heather
 ├── books.html              # 5 books
-├── speaking.html           # Speaking topics + booking form
+├── speaking.html           # Speaking topics + booking form (links to /listen)
+├── listen.html             # Podcast appearances by year, newest first (December 5, 2026). Add new
+│                           # ones as a .listen-card at the top of their year. "Listen" is in every nav,
+│                           # in publish_queue.py and in functions/blog/[[path]].js
 ├── blog.html               # Blog landing page with category filter
 ├── blog/                   # Individual blog posts (78 live, 39 queued)
 ├── contact.html            # Contact form

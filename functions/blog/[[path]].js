@@ -88,6 +88,7 @@ export async function onRequest(context) {
 <a href="../about.html">About</a>
 <a href="../books.html">Books</a>
 <a href="../speaking.html">Speaking</a>
+<a href="/listen">Listen</a>
 <a href="../blog.html">Blog</a>
 <a href="../challenge.html">Challenge</a>
 <a href="../contact.html">Contact</a>

@@ -97,6 +97,7 @@ POST_TEMPLATE = '''<!DOCTYPE html>
 <div class="nav-dropdown"><a href="../about.html">About</a><div class="nav-dropdown-menu" style="display:none"><a href="../about.html">About Me</a><a href="../projects.html">Projects</a></div></div>
 <a href="../books.html">Books</a>
 <a href="../speaking.html">Speaking</a>
+<a href="/listen">Listen</a>
 <a href="../blog.html">Blog</a>
 <a href="../challenge.html">Challenges</a>
 <div class="nav-dropdown"><a href="../contact.html">Contact</a><div class="nav-dropdown-menu" style="display:none"><a href="../contact.html">Contact Me</a><a href="../booking.html">Book a Call</a></div></div>
