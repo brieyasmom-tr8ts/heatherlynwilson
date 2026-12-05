@@ -93,8 +93,17 @@ export default {
       // Extra cron firings just fall through.
       const t = new Date(event.scheduledTime || Date.now());
       const h = t.getUTCHours(), m = t.getUTCMinutes(), day = t.getUTCDay();
-      const giftMorning = h === 12 && m === 23 && day === 6;
-      const giftEvening = h === 23 && m === 45 && day === 6;
+      // Gift posts go by Eastern time (Heather, December 5 2026). These used to
+      // be fixed UTC times, which are 8:23am and 7:45pm only in summer; from
+      // November 1 they went out at 7:23am and 6:45pm. The cron now also fires
+      // at hours 13 and 0 UTC, the winter equivalents, and nothing else in this
+      // branch matches those hours.
+      const et = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false,
+      }).formatToParts(t).map((p) => [p.type, p.value]));
+      const etSat = et.weekday === "Sat", etH = Number(et.hour) % 24, etM = Number(et.minute);
+      const giftMorning = etSat && etH === 8 && etM === 23;
+      const giftEvening = etSat && etH === 19 && etM === 45;
       const nightNudge = (h === 1 || h === 2) && m === 5; // 9:05pm ET, 10:05pm sweep
       // Beatitudes recruitment: 4:30pm ET social posts (20:30 UTC)
       const beatSocial = h === 20 && m === 30;
@@ -126,6 +135,9 @@ export default {
         }
       }
     }
+    // What the Add to Cart series has stored from November on: date, weekday,
+    // slot, posted or waiting. No post wording, because /api/diag is public.
+    try { await giftPostsReport(env); } catch (e) {}
     // Last, so it never delays an email send. Runs at most every 20 minutes.
     try {
       // Same link and token as the unsubscribe links in every email.
@@ -2029,6 +2041,19 @@ async function promoManualPushOnce(env) {
 }
 
 // ─── Saturday Gift Posts (Add to Cart series) ─────────────────────────────────
+
+async function giftPostsReport(env) {
+  if (!env.DB) return;
+  const { results } = await env.DB.prepare(
+    "SELECT scheduled_date, slot, posted_at FROM gift_posts WHERE scheduled_date >= '2026-11-01' ORDER BY scheduled_date, slot"
+  ).all();
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const rows = (results || []).map((r) => {
+    const wd = days[new Date(r.scheduled_date + "T12:00:00Z").getUTCDay()];
+    return `${r.scheduled_date} ${wd} ${r.slot} ${r.posted_at ? "posted" : "waiting"}`;
+  });
+  await diagPut(env, "gift posts", rows.length ? rows.join("; ") : "none from November on");
+}
 
 async function postGiftPost(env, slot) {
   if (!env.FB_PAGE_TOKEN) return;
