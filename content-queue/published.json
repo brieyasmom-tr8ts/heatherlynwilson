@@ -1,15 +1,6 @@
 {
   "posts": [
     {
-      "slug": "proverbs-11-24",
-      "title": "Proverbs 11:24",
-      "excerpt": "The most generous people I know are also the most joyful, the most peaceful, the most alive. They give freely. And they always seem to have more, not less. Generosity multiplies. Stinginess shrinks.",
-      "publish_date": "2026-10-23",
-      "verse": "\"Give freely and become more wealthy; be stingy and lose everything.\"",
-      "verse_ref": "Proverbs 11:24 (NLT)",
-      "description": "Give freely and become more wealthy. Be stingy and lose everything. One of those upside-down truths that only makes sense in God's economy."
-    },
-    {
       "slug": "proverbs-18-13",
       "title": "Proverbs 18:13",
       "excerpt": "We post before we research. We repost before we read the article. We form strong opinions in about four seconds and then broadcast them to everyone we know. And Proverbs calls it what it is. Foolish.",
@@ -179,6 +170,15 @@
       "verse": "\"When I led your ancestors out of Egypt, it was not burnt offerings and sacrifices I wanted from them.\"",
       "verse_ref": "Jeremiah 7:22 (NLT)",
       "description": "God told Israel the sacrifices were never the point. What He wanted was them. It is still easy to substitute activity for relationship."
+    },
+    {
+      "slug": "jeremiah-20-1",
+      "title": "Position Doesn't Equal Proximity",
+      "excerpt": "We should not assume that just because someone leads in a church, they are close to God. Some are. Some aren't. Position doesn't equal proximity.",
+      "publish_date": "2026-12-09",
+      "verse": "\"Now Pashhur son of Immer, the priest in charge of the Temple of the Lord, heard what Jeremiah was prophesying.\"",
+      "verse_ref": "Jeremiah 20:1 (NLT)",
+      "description": "Pashhur was the priest in charge of the temple, and he had God's prophet arrested and beaten. You can hold a position of spiritual leadership and still not know His voice."
     }
   ]
 }
