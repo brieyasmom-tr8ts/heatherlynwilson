@@ -488,6 +488,11 @@ async function sendBlogNotification(env, testEmail) {
         const liErr = await liRes.text();
         console.error("LinkedIn post failed:", liErr);
         await diagPut(env, "fail:li blog", "HTTP " + liRes.status + ": " + liErr.slice(0, 250));
+        try {
+          const hs = [];
+          liRes.headers.forEach((v, k) => { if (/^x-li|^x-restli|www-authenticate/i.test(k)) hs.push(k + "=" + v.slice(0, 120)); });
+          await diagPut(env, "li fail headers", hs.join("; ") || "none");
+        } catch (e) {}
         // Any failure gets reported with LinkedIn's actual reason.
         if (env.BREVO_API_KEY) {
           try {
@@ -4222,6 +4227,10 @@ async function liAuthorUrn(env) {
         const d = await r.json();
         if (d && d.sub) LI_MEMBER_ID = d.sub;
       }
+      // Report (no personal data) which author ID is being used, so a bare 403 can be explained.
+      try {
+        await diagPut(env, "li author", "userinfo HTTP " + r.status + (LI_MEMBER_ID ? ", author from token" : ", NO member id from token, falling back to stored LINKEDIN_PERSON_ID"));
+      } catch (e) {}
     } catch (e) {}
   }
   return "urn:li:person:" + (LI_MEMBER_ID || env.LINKEDIN_PERSON_ID);
