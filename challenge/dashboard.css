@@ -2097,10 +2097,10 @@
 .tl-path { position: relative; margin: 0 -4px; }
 .tl-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .tl-road { fill: none; stroke: rgba(255,255,255,0.22); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.5 9; }
-.tl-glow { fill: none; stroke: rgba(227,192,136,0.22); stroke-width: 12; stroke-linecap: round; }
+.tl-glow { fill: none; stroke: rgba(227,192,136,0.1); stroke-width: 9; stroke-linecap: round; }
 .tl-walked { fill: none; stroke: #e3c088; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.5 9; }
-.tl-foot { fill: #c8a365; opacity: 0; transition: opacity .5s ease; }
-.tl-foot.on { opacity: .55; }
+.tl-foot { fill: #e3c088; opacity: 0; transition: opacity .5s ease; }
+.tl-foot.on { opacity: .5; }
 
 .tl-stop { position: absolute; left: 0; right: 0; height: 52px; }
 .tl-medal { position: absolute; top: 0; width: 52px; height: 52px; border-radius: 50%; box-sizing: border-box;

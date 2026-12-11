@@ -222,7 +222,7 @@ function tlLayout() {
   // the scenes themselves.
   var feet = '';
   var n = 0;
-  for (var f = 14; f < hereLen - 10; f += 24) {
+  for (var f = 14; f < hereLen - 10; f += 20) {
     var p = road.getPointAtLength(f);
     var q = road.getPointAtLength(Math.min(total, f + 1));
     var near = false;
@@ -231,13 +231,13 @@ function tlLayout() {
     }
     if (near) continue;
     var ang = Math.atan2(q.y - p.y, q.x - p.x);
-    var side = (n % 2 ? 1 : -1) * 6;
+    var side = (n % 2 ? 1 : -1) * 10;
     var fx = p.x + Math.cos(ang + Math.PI / 2) * side;
     var fy = p.y + Math.sin(ang + Math.PI / 2) * side;
     var deg = ang * 180 / Math.PI + 90;
     feet += '<g class="tl-foot" data-len="' + f.toFixed(1) + '" transform="translate(' +
       fx.toFixed(1) + ' ' + fy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')">' +
-      '<ellipse cx="0" cy="1.4" rx="2.3" ry="3.3"/><circle cx="0" cy="-3.4" r="1.4"/></g>';
+      '<ellipse cx="0" cy="1.2" rx="1.9" ry="2.9"/><ellipse cx="0" cy="-3.3" rx="1.5" ry="1.3"/></g>';
     n++;
   }
   svg.querySelector('.tl-feet').innerHTML = feet;
