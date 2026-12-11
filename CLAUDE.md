@@ -93,7 +93,10 @@ heatherlynwilson/
 ├── index.html              # Home page
 ├── about.html              # About Heather
 ├── books.html              # 5 books
-├── speaking.html           # Speaking topics + booking form
+├── speaking.html           # Speaking topics + booking form (links to /listen)
+├── listen.html             # Podcast appearances by year, newest first (December 5, 2026). Add new
+│                           # ones as a .listen-card at the top of their year. "Listen" is in every nav,
+│                           # in publish_queue.py and in functions/blog/[[path]].js
 ├── blog.html               # Blog landing page with category filter
 ├── blog/                   # Individual blog posts (78 live, 39 queued)
 ├── contact.html            # Contact form
@@ -187,15 +190,27 @@ All times UTC.
 
 | Cron | Eastern | What happens |
 | --- | --- | --- |
-| `5 10 * * *` | 6:05am | Challenge emails, then special/drip/follow-up/comeback emails, Heather's digest, group digests, Beatitudes recruitment |
-| `5 12 * * *` | 8:05am | Blog notification email (which also posts the blog to Facebook) and the traffic digest |
-| `5,23,30,45` on hours `1,2,3,4,5,6,7,8,9,11,12,15,20,22,23` | various | One shared trigger for everything else. Hours 3-9 and 11 were added October 1, 2026 so one-time tasks run (and can be checked) overnight before the 6:05am send; nothing else matches those hours. It branches on hour **and minute**, because matching on hour alone once posted the same thing three times. Covers Facebook promos, Saturday gift posts, the 9pm/10pm nudges, streak savers, and blog-email retries |
+| `5 10,11 * * *` | 6:05am | Challenge emails, then special/drip/follow-up/comeback emails, Heather's digest, group digests, Beatitudes recruitment |
+| `5 12,13 * * *` | 8:05am | Blog notification email (which also posts the blog to Facebook) and the traffic digest |
+| `5,23,30,45` on hours `0,1,2,3,4,5,6,7,8,9,11,12,13,15,16,20,22,23` | various | One shared trigger for everything else. Hours 3-9 and 11 were added October 1, 2026 so one-time tasks run (and can be checked) overnight before the 6:05am send; nothing else matches those hours. It branches on hour **and minute**, because matching on hour alone once posted the same thing three times. Covers Facebook promos, Saturday gift posts, the 9pm/10pm nudges, streak savers, and blog-email retries |
 
 Blog posts publish from a separate workflow, `publish-blog.yml`, with **six**
 cron entries on Mon/Wed/Fri. The extra five are fallbacks because GitHub's
-scheduled runs are routinely late. `publish_queue.py` holds off until 8:30am
+scheduled runs are routinely late. `publish_queue.py` holds off until 7:00am
 Eastern regardless of which one fires, generates Facebook share images, writes
 `feed.xml`, and commits the result back to the repo.
+
+**GitHub starts these runs hours late, so the blog page does not wait for
+them** (November 27, 2026). Through November 2026 the first scheduled run
+started 5 to 12 hours late every time (published at 1-5pm Eastern), while the
+8:05am email went out on time, so the post was in the email but missing from
+the blog page. `functions/blog/[[path]].js` now also handles `/blog` itself:
+from 7:00am Eastern on a post's date it adds the card for any post in
+`schedule.json` whose date has arrived and that `blog.html` does not list yet,
+in the served HTML (so Muse sees it too). The post page was already covered by
+the same file's fallback renderer. When the workflow catches up, the static card
+is there and nothing is added. Still late until the workflow runs: the static
+post file, `feed.xml`, the post count, and prev/next links on older posts.
 
 ### One-time tasks
 
@@ -356,6 +371,9 @@ All challenges run on Cloudflare (Pages Functions + D1 + a cron Worker).
    (30 reading days + a closing day). Track is `genesis`. No date in the id so it can
    run again. Official start January 1, 2027. Signup: `challenge-beginnings.html`.
    Full build plan: `docs/beginnings-genesis.md`.
+   Pre-launch emails (7, 3 and 1 day before) are plan `beginnings-drip`, added
+   December 11, 2026 with the one-time task `beginningsJanuaryOnce`, which also set every
+   daily subject to "Day N: " plus the day's title.
 
 That is **nine** challenges. Two of them, James and 1 Peter, are One Book Deep,
 which is why `OBD_BOOKS` in the dashboard exists and why anything written for
@@ -1035,6 +1053,29 @@ only list that is guaranteed current.
 ## Social Auto-Posting
 
 All social posts run in the cron worker. Blog, promo, and gift posts cross-post to all three platforms.
+
+**Add to Cart Saturday posts (fixed December 5, 2026).** Rows in `gift_posts` post when
+`scheduled_date` equals today's Eastern date and the slot matches, at 8:23am and 7:45pm
+Eastern; the worker checks Eastern time, and hours 0 and 13 UTC were added to the shared
+cron for the winter times. Before this they were fixed UTC times, so from November 1 they
+went out an hour early. The admin used to build each Saturday from the clock time through
+`toISOString()`, which turned every Saturday into Sunday after 7pm Eastern; it now uses
+plain date arithmetic (`giftAddDays`), labels show the real weekday, and `/api/gift-posts`
+refuses a non-Saturday date. `/api/diag` key `gift posts` lists the stored dates and
+whether each posted.
+
+**Every scheduled send keeps its Eastern time all year (December 5, 2026).** The Eastern
+column in the table above is the truth now; the cron hours are UTC. Each slot fires at its
+summer and its winter UTC hour, and the worker checks Eastern time with `etParts()` so only
+one of the two does anything. Before this, every send ran an hour early from November to
+March (challenge emails 5:05am, blog email 7:05am). Changing a cron string means changing
+the matching `event.cron` check in `src/index.js` too.
+
+**The Thursday/Sunday 6:05pm promo did not post from August to December 5, 2026**:
+the Beatitudes recruitment branch (`beatEveningEmail`) caught that minute first. The diag
+confirmed it (promo dates since October 3 were only Tuesdays and Saturdays). Heather asked
+for it back on December 5; it now runs inside that branch. `/api/diag` key `promo dates`
+lists the days the promo actually posted.
 
 ### Facebook
 - Page ID: 1522539041374773, via Graph API

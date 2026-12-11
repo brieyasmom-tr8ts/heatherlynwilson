@@ -3436,24 +3436,36 @@ function loadGiftPosts() {
     .catch(function() { document.getElementById('giftScheduleList').innerHTML = '<p style="color:#ef4444;">Failed to load gift posts.</p>'; });
 }
 
+// Gift post dates are plain YYYY-MM-DD strings. Do the arithmetic at noon UTC
+// so no time zone or clock change can move the day.
+function giftAddDays(iso, n) {
+  var d = new Date(iso + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function giftWeekday(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay(); }
+function giftDateLabel(iso, withYear) {
+  var o = { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' };
+  if (withYear) o.year = 'numeric';
+  return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', o);
+}
+
 function renderGiftSchedule() {
   var container = document.getElementById('giftScheduleList');
   if (!container) return;
   var map = {};
   giftPostsData.forEach(function(p) { map[p.scheduled_date + ':' + p.slot] = p; });
 
-  // Generate next 12 Saturdays
+  // Next 12 Saturdays, worked out from today's date in Eastern time with plain
+  // date arithmetic (Heather, December 5 2026). The old version built a local
+  // date at the current clock time and converted it with toISOString(), which
+  // switches to UTC: after 7pm Eastern every "Saturday" came out as Sunday's
+  // date, and the worker only posts on Saturdays, so those posts never ran.
+  var todayEt = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  var first = giftAddDays(todayEt, (6 - giftWeekday(todayEt) + 7) % 7); // today if Saturday
   var saturdays = [];
-  var now = new Date();
-  var d = new Date(now);
-  d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
-  // If today is Saturday and it's still morning, include today
-  if (now.getDay() === 6) d = new Date(now);
-  for (var i = 0; i < 12; i++) {
-    var ds = new Date(d.getTime() + i * 7 * 86400000).toISOString().slice(0, 10);
-    saturdays.push(ds);
-  }
-  // Include past Saturdays that have posts
+  for (var i = 0; i < 12; i++) saturdays.push(giftAddDays(first, i * 7));
+  // Include past dates that have posts
   giftPostsData.forEach(function(p) {
     if (saturdays.indexOf(p.scheduled_date) === -1) saturdays.push(p.scheduled_date);
   });
@@ -3461,13 +3473,17 @@ function renderGiftSchedule() {
 
   var html = '';
   saturdays.forEach(function(ds) {
-    var dateObj = new Date(ds + 'T12:00:00Z');
-    var label = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    var label = giftDateLabel(ds, true);
     var morning = map[ds + ':morning'];
     var evening = map[ds + ':evening'];
+    var notSat = giftWeekday(ds) !== 6;
+    var unposted = (morning && !morning.posted_at) || (evening && !evening.posted_at);
 
-    html += '<div style="border:1px solid #e5e0d5;border-radius:10px;padding:16px;margin-bottom:12px;">';
-    html += '<div style="font-family:Lora,serif;font-size:15px;font-weight:600;color:#1f2937;margin-bottom:12px;">Saturday, ' + escHtml(label) + '</div>';
+    html += '<div style="border:1px solid ' + (notSat ? '#ef4444' : '#e5e0d5') + ';border-radius:10px;padding:16px;margin-bottom:12px;">';
+    html += '<div style="font-family:Lora,serif;font-size:15px;font-weight:600;color:#1f2937;margin-bottom:12px;">' + escHtml(label) + '</div>';
+    if (notSat && unposted) {
+      html += '<div style="font-size:13px;color:#b91c1c;background:#fef2f2;border-radius:6px;padding:8px 10px;margin-bottom:12px;line-height:1.5;">This was saved on a ' + escHtml(giftDateLabel(ds, false).split(',')[0]) + ', not a Saturday, so it will never post. Open it, copy the words into the right Saturday, then delete it here.</div>';
+    }
     html += '<div style="display:flex;gap:12px;flex-wrap:wrap;">';
     html += renderGiftSlot(ds, 'morning', '8:23am', morning);
     html += renderGiftSlot(ds, 'evening', '7:45pm', evening);
@@ -3501,8 +3517,7 @@ function renderGiftSlot(date, slot, timeLabel, post) {
 }
 
 function openGiftModal(date, slot) {
-  var dateObj = new Date(date + 'T12:00:00Z');
-  var label = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  var label = giftDateLabel(date, false);
   var timeLabel = slot === 'morning' ? '8:23am' : '7:45pm';
   document.getElementById('giftModalTitle').textContent = label + ' \u2014 ' + timeLabel;
   document.getElementById('giftEditDate').value = date;

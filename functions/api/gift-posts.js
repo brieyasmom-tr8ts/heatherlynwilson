@@ -35,6 +35,11 @@ export async function onRequestPost(context) {
     const { scheduled_date, slot, message, image_url } = body;
     if (!scheduled_date || !slot || !message) return json({ error: "scheduled_date, slot, and message required" }, 400);
     if (slot !== "morning" && slot !== "evening") return json({ error: "slot must be 'morning' or 'evening'" }, 400);
+    // The worker only posts on Saturdays. A post saved on any other date would
+    // sit there and never go out, which is what happened in November 2026.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduled_date) || new Date(scheduled_date + "T12:00:00Z").getUTCDay() !== 6) {
+      return json({ error: scheduled_date + " is not a Saturday. Add to Cart posts only go out on Saturdays." }, 400);
+    }
 
     const existing = await context.env.DB.prepare(
       "SELECT id FROM gift_posts WHERE scheduled_date = ? AND slot = ?"

@@ -2,19 +2,21 @@ name = "blog-publish-cron"
 main = "src/index.js"
 compatibility_date = "2024-01-01"
 
-# Cron schedule (all times UTC, ET = UTC-4 in summer). Keep this to three
-# simple triggers; the code decides what actually runs on which days:
-# 10:05 UTC = 6:05am ET  → challenge daily emails + special pre/post emails
-# 12:05 UTC = 8:05am ET  → blog publish + traffic digest + MWF FB blog post
-# 15:05/22:05 UTC daily → FB promo; 12:23/23:45 UTC Sat → gift posts
-# 20:30 UTC = 4:30pm ET → Beatitudes recruitment social posts (Aug 16-31)
-# 01:05/02:05 UTC = 9:05/10:05pm ET → first-days evening nudge (once per
-# person ever, so the second pass only catches stragglers)
+# Cron schedule. Cron hours are UTC, but every send is decided in the code by
+# Eastern time (December 5 2026), so each slot fires at both its summer and its
+# winter UTC hour and only the right one does anything. Eastern times:
+#   6:05am      challenge daily emails + special pre/post emails (10 or 11 UTC)
+#   8:05am      blog email + traffic digest + MWF FB blog post   (12 or 13 UTC)
+#   11:05am     Tue/Sat FB promo                                  (15 or 16 UTC)
+#   8:23am, 7:45pm  Sat Add to Cart posts                         (12/13, 23/0 UTC)
+#   9:05/10:05pm    first-days nudge, streak saver at 10pm        (1/2, 2/3 UTC)
+#   8, 11am, 6pm at :05/:23/:45  blog email retries (guarded once per day)
+# Changing these strings means changing the matching event.cron checks in
+# src/index.js too.
 [triggers]
 # Hours 3-9 and 11 were added October 1 2026 so a one-time content task could run
-# and be checked before the 6:05am send. Nothing else in the shared branch
-# matches those hours, so they only run the one-time tasks at the top.
-crons = ["5 10 * * *", "5 12 * * *", "5,23,30,45 1,2,3,4,5,6,7,8,9,11,12,15,20,22,23 * * *"]
+# and be checked before the 6:05am send; they also run the one-time tasks at the top.
+crons = ["5 10,11 * * *", "5 12,13 * * *", "5,23,30,45 0,1,2,3,4,5,6,7,8,9,11,12,13,15,16,20,22,23 * * *"]
 
 [[d1_databases]]
 binding = "DB"

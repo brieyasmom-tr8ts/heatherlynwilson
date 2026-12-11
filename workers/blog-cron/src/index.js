@@ -2,12 +2,15 @@ import { PROVERBS_VOICE_EDITS, PROVERBS_LITTLES } from "./proverbs-voice-2026-10
 import { brevoListSync } from "./brevo-sync.js";
 import { remapGuidedNotesOnce, rematchGuidedHighlightsOnce, rematchGuidedLooseOnce } from "./guided-notes-remap-2026-10-20.js";
 import { gospelsEmailFixesOnce } from "./gospels-emails-2026-11-24.js";
+import { beginningsJanuaryOnce, BEGINNINGS_DRIP_EMAILS } from "./beginnings-january-2026-12-11.js";
 /**
  * HeatherLynWilson.com Daily Cron Worker
  *
  * Two crons so blog and challenge emails don't arrive at the same time:
- *   "5 10 * * *" (6:05am ET) - challenge daily emails + special emails
- *   "5 12 * * *" (8:05am ET) - blog notification email + traffic digest
+ *   "5 10,11 * * *" (6:05am ET) - challenge daily emails + special emails
+ *   "5 12,13 * * *" (8:05am ET) - blog notification email + traffic digest
+ * Each fires at the summer and the winter UTC hour; the code runs only the one
+ * that is the right Eastern hour (see etParts).
  *
  * Blog publishing: the subscriber notification email is sent directly by
  * this worker (no GitHub token needed). The actual HTML publishing still
@@ -69,7 +72,18 @@ export default {
     try { await rematchGuidedLooseOnce(env); } catch (e) { console.error("Guided notes loose:", e.message); }
     try { await btsAnnouncementTick(env); } catch (e) { console.error("BTS announcement:", e.message); }
     try { await gospelsEmailFixesOnce(env, diagPut); } catch (e) { console.error("Gospels email fixes:", e.message); }
-    if (event.cron === "5 10 * * *") {
+    try { await beginningsJanuaryOnce(env, diagPut); } catch (e) { console.error("Beginnings January:", e.message); }
+    // The two main sends fire at both UTC hours (summer and winter) and run only
+    // on the one that is the right Eastern hour, so they stay at 6:05am and
+    // 8:05am Eastern all year (December 5 2026; before that they ran at 5:05am
+    // and 7:05am from November to March). On the other hour they do nothing.
+    const etNow = etParts(event.scheduledTime);
+    const challengeSend = event.cron === "5 10,11 * * *" && etNow.hour === 6;
+    const blogSend = event.cron === "5 12,13 * * *" && etNow.hour === 8;
+    if (event.cron === "5 10,11 * * *" || event.cron === "5 12,13 * * *") {
+      if (!challengeSend && !blogSend) {
+        // The off-season hour: nothing to send.
+      } else if (challengeSend) {
       // 6:05am ET - challenge emails
       await sendChallengeEmails(env);
       await sendSpecialEmails(env);
@@ -82,32 +96,44 @@ export default {
       try { await sendBeatitudesRecruitment(env); } catch (e) { console.error("Beat recruit email error:", e.message); }
       // Check rates from previous recruitment sends
       try { await checkBeatitudesRecruitRates(env); } catch (e) {}
-    } else if (event.cron === "5 12 * * *") {
+      } else {
       // 8:05am ET - blog notification + traffic digest (FB blog post is inside sendBlogNotification)
       await sendBlogNotification(env);
       await sendTrafficDigest(env);
+      }
     } else {
       // One shared trigger covers FB promo times and Saturday gift post times.
       // Promo: 11:05am ET Tue/Sat, 6:05pm ET Thu/Sun.
       // Gift:  8:23am ET Sat, 7:45pm ET Sat.
       // Extra cron firings just fall through.
-      const t = new Date(event.scheduledTime || Date.now());
-      const h = t.getUTCHours(), m = t.getUTCMinutes(), day = t.getUTCDay();
-      const giftMorning = h === 12 && m === 23 && day === 6;
-      const giftEvening = h === 23 && m === 45 && day === 6;
-      const nightNudge = (h === 1 || h === 2) && m === 5; // 9:05pm ET, 10:05pm sweep
-      // Beatitudes recruitment: 4:30pm ET social posts (20:30 UTC)
-      const beatSocial = h === 20 && m === 30;
-      // Beatitudes recruitment: evening email Aug 31 (fires from evening trigger)
-      const beatEveningEmail = (h === 22 || h === 23) && m === 5;
+      // Everything here goes by Eastern time (Heather, December 5 2026: "all on
+      // the same hour"). These used to be fixed UTC hours, which match Eastern
+      // only in summer, so from November 1 each one ran an hour early. The cron
+      // fires at both the summer and the winter UTC hour for each slot; only the
+      // one that is the right Eastern time matches below.
+      const et = etParts(event.scheduledTime);
+      const etH = et.hour, etM = et.minute, day = et.day; // day: 0 = Sunday
+      const giftMorning = day === 6 && etH === 8 && etM === 23;
+      const giftEvening = day === 6 && etH === 19 && etM === 45;
+      const nightNudge = (etH === 21 || etH === 22) && etM === 5; // 9:05pm, 10:05pm sweep
+      // Beatitudes recruitment (August 2026, finished): 4:30pm social posts and
+      // the Aug 31 evening email. Both check their own dates and do nothing now.
+      const beatSocial = etH === 16 && etM === 30;
+      const beatEveningEmail = (etH === 18 || etH === 19) && etM === 5;
       if (beatSocial) {
         try { await postBeatitudesRecruitment(env); } catch (e) { console.error("Beat recruit social error:", e.message); }
       } else if (beatEveningEmail) {
+        // From August to December 2026 this branch swallowed the Thursday/Sunday
+        // 6:05pm promo, so it never posted. Heather asked for it back
+        // (December 5 2026), so it runs here. /api/diag "promo dates" shows
+        // which days have posted.
         try { await sendBeatitudesRecruitment(env); } catch (e) {}
+        if (etH === 18 && (day === 0 || day === 4)) await postFbPromo(env);
+        if (etH === 18) { try { await sendBlogNotification(env); } catch (e) {} } // blog retry slot
       } else if (nightNudge) {
         await sendFirstDaysNudge(env);
         // Streak savers go out on the 10pm pass only
-        if (h === 2) {
+        if (etH === 22) {
           try { await sendStreakSaver(env); } catch (e) {}
         }
       } else if (giftMorning || giftEvening) {
@@ -115,17 +141,20 @@ export default {
       } else {
         // Minute check matters: this trigger also fires at :23 and :45 for
         // the gift-post times, and matching on hour alone posted three times.
-        const morningPost = h === 15 && m === 5 && (day === 2 || day === 6);
-        const eveningPost = h === 22 && m === 5 && (day === 0 || day === 4);
-        if (morningPost || eveningPost) await postFbPromo(env);
+        const morningPost = etH === 11 && etM === 5 && (day === 2 || day === 6);
+        if (morningPost) await postFbPromo(env);
         // Blog email retries: if the 8:05 send found the post not live yet,
         // these slots pick it up once it publishes. Guarded once per day.
-        const blogRetry = (h === 12 || h === 15 || h === 22) && (m === 5 || m === 23 || m === 45);
+        const blogRetry = (etH === 8 || etH === 11 || etH === 18) && (etM === 5 || etM === 23 || etM === 45);
         if (blogRetry) {
           try { await sendBlogNotification(env); } catch (e) {}
         }
       }
     }
+    // What the Add to Cart series has stored from November on: date, weekday,
+    // slot, posted or waiting. No post wording, because /api/diag is public.
+    try { await giftPostsReport(env); } catch (e) {}
+    try { await promoDatesReport(env); } catch (e) {}
     // Last, so it never delays an email send. Runs at most every 20 minutes.
     try {
       // Same link and token as the unsubscribe links in every email.
@@ -2035,6 +2064,47 @@ async function promoManualPushOnce(env) {
 
 // ─── Saturday Gift Posts (Add to Cart series) ─────────────────────────────────
 
+// Eastern wall-clock parts for a cron firing (or now): hour 0-23, minute,
+// day 0 = Sunday. Used so every scheduled send keeps its Eastern time.
+function etParts(ms) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false,
+  }).formatToParts(new Date(ms || Date.now())).map((x) => [x.type, x.value]));
+  return {
+    hour: Number(p.hour) % 24,
+    minute: Number(p.minute),
+    day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday),
+  };
+}
+
+// Which days the Facebook promo has posted in the last five weeks, with the
+// weekday, so it is visible whether the Thursday/Sunday evening slot runs.
+async function promoDatesReport(env) {
+  if (!env.DB) return;
+  const { results } = await env.DB.prepare(
+    "SELECT slot FROM fb_post_log WHERE slot LIKE 'promo-2026-1%' OR slot LIKE 'promo-2027-%' ORDER BY slot DESC LIMIT 40"
+  ).all();
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const rows = (results || []).map((r) => {
+    const d = r.slot.slice(6);
+    return d + " " + days[new Date(d + "T12:00:00Z").getUTCDay()];
+  });
+  await diagPut(env, "promo dates", rows.length ? rows.join("; ") : "none since October");
+}
+
+async function giftPostsReport(env) {
+  if (!env.DB) return;
+  const { results } = await env.DB.prepare(
+    "SELECT scheduled_date, slot, posted_at FROM gift_posts WHERE scheduled_date >= '2026-11-01' ORDER BY scheduled_date, slot"
+  ).all();
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const rows = (results || []).map((r) => {
+    const wd = days[new Date(r.scheduled_date + "T12:00:00Z").getUTCDay()];
+    return `${r.scheduled_date} ${wd} ${r.slot} ${r.posted_at ? "posted" : "waiting"}`;
+  });
+  await diagPut(env, "gift posts", rows.length ? rows.join("; ") : "none from November on");
+}
+
 async function postGiftPost(env, slot) {
   if (!env.FB_PAGE_TOKEN) return;
 
@@ -3381,6 +3451,14 @@ July Bible Challenge at heatherlynwilson.com${unsubUrl ? `<br><a href="${unsubUr
 // Sent to everyone signed up for a challenge, on set days before it starts.
 // Keyed by how many days before the official start date.
 const DRIP = {
+  // Beginnings pre-launch (Heather, December 11, 2026). Words live in
+  // beginnings-january-2026-12-11.js; editable as plan "beginnings-drip".
+  "beginnings-genesis": {
+    start: "2027-01-01",
+    invite: "heatherlynwilson.com/challenge-beginnings",
+    footer: "the Beginnings challenge",
+    emails: BEGINNINGS_DRIP_EMAILS
+  },
   "november-thanks-2026": {
     start: "2026-11-01",
     invite: "heatherlynwilson.com/challenge-thanks",
@@ -3463,7 +3541,8 @@ async function sendDripEmails(env) {
     "september-beatitudes-2026": "beatitudes-drip",
     "october-proverbs-2026": "proverbs-drip",
     "november-thanks-2026": "thanks-drip",
-    "december-gospels-2026": "gospels-drip"
+    "december-gospels-2026": "gospels-drip",
+    "beginnings-genesis": "beginnings-drip"
   };
   const DRIP_DAY_MAP = { 7: 7, 3: 3, 1: 2 };
   const DRIP_DAYS = [7, 3, 1]; // days before start that get drip emails
