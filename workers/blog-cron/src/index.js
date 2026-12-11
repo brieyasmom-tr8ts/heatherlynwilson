@@ -2,6 +2,7 @@ import { PROVERBS_VOICE_EDITS, PROVERBS_LITTLES } from "./proverbs-voice-2026-10
 import { brevoListSync } from "./brevo-sync.js";
 import { remapGuidedNotesOnce, rematchGuidedHighlightsOnce, rematchGuidedLooseOnce } from "./guided-notes-remap-2026-10-20.js";
 import { gospelsEmailFixesOnce } from "./gospels-emails-2026-11-24.js";
+import { beginningsJanuaryOnce, BEGINNINGS_DRIP_EMAILS } from "./beginnings-january-2026-12-11.js";
 /**
  * HeatherLynWilson.com Daily Cron Worker
  *
@@ -71,6 +72,7 @@ export default {
     try { await rematchGuidedLooseOnce(env); } catch (e) { console.error("Guided notes loose:", e.message); }
     try { await btsAnnouncementTick(env); } catch (e) { console.error("BTS announcement:", e.message); }
     try { await gospelsEmailFixesOnce(env, diagPut); } catch (e) { console.error("Gospels email fixes:", e.message); }
+    try { await beginningsJanuaryOnce(env, diagPut); } catch (e) { console.error("Beginnings January:", e.message); }
     // The two main sends fire at both UTC hours (summer and winter) and run only
     // on the one that is the right Eastern hour, so they stay at 6:05am and
     // 8:05am Eastern all year (December 5 2026; before that they ran at 5:05am
@@ -3444,6 +3446,14 @@ July Bible Challenge at heatherlynwilson.com${unsubUrl ? `<br><a href="${unsubUr
 // Sent to everyone signed up for a challenge, on set days before it starts.
 // Keyed by how many days before the official start date.
 const DRIP = {
+  // Beginnings pre-launch (Heather, December 11, 2026). Words live in
+  // beginnings-january-2026-12-11.js; editable as plan "beginnings-drip".
+  "beginnings-genesis": {
+    start: "2027-01-01",
+    invite: "heatherlynwilson.com/challenge-beginnings",
+    footer: "the Beginnings challenge",
+    emails: BEGINNINGS_DRIP_EMAILS
+  },
   "november-thanks-2026": {
     start: "2026-11-01",
     invite: "heatherlynwilson.com/challenge-thanks",
@@ -3526,7 +3536,8 @@ async function sendDripEmails(env) {
     "september-beatitudes-2026": "beatitudes-drip",
     "october-proverbs-2026": "proverbs-drip",
     "november-thanks-2026": "thanks-drip",
-    "december-gospels-2026": "gospels-drip"
+    "december-gospels-2026": "gospels-drip",
+    "beginnings-genesis": "beginnings-drip"
   };
   const DRIP_DAY_MAP = { 7: 7, 3: 3, 1: 2 };
   const DRIP_DAYS = [7, 3, 1]; // days before start that get drip emails

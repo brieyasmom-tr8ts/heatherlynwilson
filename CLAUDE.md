@@ -371,6 +371,9 @@ All challenges run on Cloudflare (Pages Functions + D1 + a cron Worker).
    (30 reading days + a closing day). Track is `genesis`. No date in the id so it can
    run again. Official start January 1, 2027. Signup: `challenge-beginnings.html`.
    Full build plan: `docs/beginnings-genesis.md`.
+   Pre-launch emails (7, 3 and 1 day before) are plan `beginnings-drip`, added
+   December 11, 2026 with the one-time task `beginningsJanuaryOnce`, which also set every
+   daily subject to "Day N: " plus the day's title.
 
 That is **nine** challenges. Two of them, James and 1 Peter, are One Book Deep,
 which is why `OBD_BOOKS` in the dashboard exists and why anything written for
