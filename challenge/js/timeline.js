@@ -109,7 +109,10 @@ function tlRender(challengeId, day, total) {
       '<i style="left:22px;top:-18px"></i></span>' : '';
     html += '<div class="tl-stop' + (done ? ' done' : '') + (here ? ' here' : '') +
       (night ? ' night' : '') + '" data-i="' + i + '">' +
-      '<div class="tl-medal">' + stars + tlIcon(m.name) + '</div>' +
+      (done
+        ? '<button type="button" class="tl-medal" onclick="tlOpen(' + i + ')" aria-expanded="false" aria-label="' +
+          escapeText(m.name) + ': see what you wrote">' + stars + tlIcon(m.name) + '</button>'
+        : '<div class="tl-medal">' + stars + tlIcon(m.name) + '</div>') +
       '<div class="tl-label">' +
       (here ? '<span class="tl-here-tag">You are here</span>' : '') +
       '<p class="tl-name">' + escapeText(name) + '</p>' +
@@ -128,6 +131,9 @@ function tlRender(challengeId, day, total) {
   if (!tlTrail) tlTrail = { bound: false, drawn: 0 };
   tlTrail.marks = marks;
   tlTrail.pos = pos;
+  tlTrail.day = day;
+  tlTrail.totalDays = total;
+  tlTrail.open = -1;
   tlTrail.total = null;
   tlLayout();
   tlBind();
@@ -250,6 +256,11 @@ function tlLayout() {
   }
 
   tlTrail.total = total;
+  tlTrail.pts = pts;
+  tlTrail.W = W;
+  tlTrail.H = H;
+  tlTrail.R = R;
+  tlTrail.wide = wide;
   tlTrail.hereLen = hereLen;
   tlTrail.stopLen = stopLen;
   tlTrail.samples = samples;
@@ -260,6 +271,7 @@ function tlLayout() {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce || !window.requestAnimationFrame) tlTrail.drawn = tlTrail.goal = hereLen;
   tlPaint();
+  if (tlTrail.open >= 0) tlPlacePop();
   tlOnScroll();
 }
 
@@ -327,6 +339,15 @@ function tlBind() {
   if (tlTrail.bound) return;
   tlTrail.bound = true;
   window.addEventListener('scroll', tlOnScroll, { passive: true });
+  document.addEventListener('click', function(e) {
+    if (!tlTrail || tlTrail.open < 0) return;
+    var t = e.target;
+    if (t.closest && (t.closest('.tl-pop') || t.closest('.tl-medal'))) return;
+    tlClose();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && tlTrail && tlTrail.open >= 0) tlClose();
+  });
   var t = null;
   window.addEventListener('resize', function() {
     clearTimeout(t);
@@ -336,6 +357,106 @@ function tlBind() {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function() { if (tlTrail && tlTrail.marks) tlLayout(); });
   }
+}
+
+// Tapping a scene she has reached opens what she wrote about who God is on
+// the days that scene covers (Heather, December 11, 2026). A scene covers its
+// own day up to the day before the next scene: The Fall is days 3 to 5. Only
+// days she has reached are listed, and a day with no line offers to take her
+// there to write one. The lines come from the page through tlJournalDay, so
+// this file never reads a challenge's own variables.
+function tlDays(i) {
+  var marks = tlTrail.marks, from = marks[i].day;
+  var to = i < marks.length - 1 ? marks[i + 1].day - 1
+    : Math.max(from, (tlTrail.totalDays || from) - 1);
+  to = Math.min(to, tlTrail.day);
+  var out = [];
+  for (var d = from; d <= to; d++) out.push(d);
+  return out;
+}
+
+function tlOpen(i) {
+  if (!tlTrail || !tlTrail.marks) return;
+  if (tlTrail.open === i) { tlClose(); return; }
+  tlClose();
+  var m = tlTrail.marks[i];
+  var days = tlDays(i);
+  var rows = days.map(function(d) {
+    var j = typeof tlJournalDay === 'function' ? tlJournalDay(d) : { reading: '', line: '' };
+    var when = 'Day ' + d + (j.reading ? ' &middot; ' + escapeText(j.reading) : '');
+    return '<div class="tl-pop-day"><p class="tl-pop-when">' + when + '</p>' +
+      (j.line
+        ? '<p class="tl-pop-line">' + escapeText(j.line) + '</p>'
+        : '<p class="tl-pop-empty">No line yet. <button type="button" class="tl-pop-write" onclick="tlWrite(' + d + ')">Write one</button></p>') +
+      '</div>';
+  }).join('');
+  var span = days.length > 1 ? 'Days ' + days[0] + ' to ' + days[days.length - 1] : 'Day ' + days[0];
+  var pop = document.createElement('div');
+  pop.className = 'tl-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', m.name + ', what you wrote');
+  pop.innerHTML = '<span class="tl-pop-caret"></span>' +
+    '<button type="button" class="tl-pop-x" onclick="tlClose()" aria-label="Close">&times;</button>' +
+    '<p class="tl-pop-eyebrow">' + span + ' &middot; Who God is</p>' +
+    '<h4 class="tl-pop-title">' + escapeText(m.name) + '</h4>' + rows;
+  document.getElementById('tlStops').appendChild(pop);
+  tlTrail.open = i;
+  var stop = document.querySelector('#tlStops .tl-stop[data-i="' + i + '"]');
+  if (stop) {
+    stop.classList.add('open');
+    var b = stop.querySelector('.tl-medal');
+    if (b) b.setAttribute('aria-expanded', 'true');
+  }
+  tlPlacePop();
+  // Let the browser draw it closed first, so it eases open.
+  window.requestAnimationFrame(function() { pop.classList.add('show'); });
+  if (pop.scrollIntoView) {
+    setTimeout(function() {
+      try { pop.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      catch (e) { pop.scrollIntoView(false); }
+    }, 60);
+  }
+}
+
+// Under the scene, or above it when there is no room left at the bottom of
+// the trail. Full width on a phone, a card beside the trail on a wide screen.
+function tlPlacePop() {
+  var pop = document.querySelector('#tlStops .tl-pop');
+  if (!pop || !tlTrail || !tlTrail.pts) return;
+  var p = tlTrail.pts[tlTrail.open], R = tlTrail.R, W = tlTrail.W;
+  var w = tlTrail.wide ? Math.min(420, W) : W;
+  var left = tlTrail.wide ? Math.max(0, Math.min(W - w, p.x - w / 2)) : 0;
+  pop.style.width = w + 'px';
+  pop.style.left = left + 'px';
+  var caret = pop.querySelector('.tl-pop-caret');
+  if (caret) caret.style.left = (p.x - left - 8) + 'px';
+  var h = pop.offsetHeight;
+  var below = p.y + R + 14;
+  if (below + h > tlTrail.H + 20 && p.y - R - 14 - h > 0) {
+    pop.style.top = (p.y - R - 14 - h) + 'px';
+    pop.classList.add('above');
+  } else {
+    pop.style.top = below + 'px';
+    pop.classList.remove('above');
+  }
+}
+
+function tlClose() {
+  var pop = document.querySelector('#tlStops .tl-pop');
+  if (pop && pop.parentNode) pop.parentNode.removeChild(pop);
+  var open = document.querySelectorAll('#tlStops .tl-stop.open');
+  for (var k = 0; k < open.length; k++) {
+    open[k].classList.remove('open');
+    var b = open[k].querySelector('.tl-medal');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+  if (tlTrail) tlTrail.open = -1;
+}
+
+// "Write one": go to that day and put her in the box.
+function tlWrite(d) {
+  tlClose();
+  if (typeof tlGoWrite === 'function') tlGoWrite(d);
 }
 
 // The old card had a button to open the full path. The trail always shows the

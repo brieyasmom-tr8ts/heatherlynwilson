@@ -155,6 +155,28 @@ function bgSaveGodLine(btn) {
   bgSave(day, 'bgGodStatus').then(function() { btn.disabled = false; });
 }
 
+// What the timeline shows when she taps a scene: that day's reading and the
+// line she wrote about who God is, if she wrote one.
+function tlJournalDay(d) {
+  var e = bgEntry(d);
+  return {
+    reading: e.reading && e.reading !== '—' ? e.reading : '',
+    line: (bgEntries[d] || {}).god_speaking || ''
+  };
+}
+
+// "Write one" on the timeline: open that day and put her in the Who God is box.
+function tlGoWrite(d) {
+  bgGoToDay(d);
+  var block = document.getElementById('bgGodBlock');
+  if (block && block.scrollIntoView) {
+    try { block.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { block.scrollIntoView(); }
+  }
+  var box = document.getElementById('bgGodLine');
+  if (box) setTimeout(function() { try { box.focus({ preventScroll: true }); } catch (e) { box.focus(); } }, 400);
+}
+
 // Every line she has written, newest first. This is the thing the month is for,
 // so it is on the dashboard and not buried behind a link.
 function bgRenderGodList() {

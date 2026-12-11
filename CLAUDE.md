@@ -378,6 +378,9 @@ All challenges run on Cloudflare (Pages Functions + D1 + a cron Worker).
    per scene (`tlIcon`, keyed by marker name) and stars at the night scenes (`tlIsNight`).
    It always shows the whole story; the old "See the whole story" button is gone. Scenes
    light by the reader's current day of the challenge, not by her ticks.
+   Tapping a reached scene (`tlOpen`) shows what she wrote in "Who God is" for every
+   day that scene covers (its day to the day before the next scene), with "Write one"
+   on a day she left blank. The lines come from `tlJournalDay` in `beginnings.js`.
    Pre-launch emails (7, 3 and 1 day before) are plan `beginnings-drip`, added
    December 11, 2026 with the one-time task `beginningsJanuaryOnce`, which also set every
    daily subject to "Day N: " plus the day's title.

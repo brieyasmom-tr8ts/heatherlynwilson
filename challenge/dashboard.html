@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/main.css?v=5">
-<link rel="stylesheet" href="dashboard.css?v=8">
+<link rel="stylesheet" href="dashboard.css?v=9">
 </head>
 <body>
 
@@ -1270,7 +1270,7 @@
 <span><i class="tl-key now"></i>You are here</span>
 </div>
 <div class="tl-path" id="tlStops" role="img"></div>
-<p class="tl-hint">Each scene stays dark until you reach its day on the trail.</p>
+<p class="tl-hint">Tap a lit scene to read what you wrote about who God is on those days.</p>
 </div>
 <div id="bgJournalSection" style="background:white;border:1px solid var(--border);border-radius:8px;padding:22px 20px;margin-bottom:24px;">
 <h4 style="font-family:'Lora',serif;font-size:18px;font-weight:600;color:var(--ink);margin:0 0 4px;">Who God is, so far</h4>
@@ -2318,8 +2318,8 @@ Scripture quotations taken from The Holy Bible, New International Version&reg; N
 <script src="js/july.js?v=1"></script>
 <script src="js/thanks.js?v=3"></script>
 <script src="js/proverbs.js?v=6"></script>
-<script src="js/timeline.js?v=4"></script>
-<script src="js/beginnings.js?v=2"></script>
+<script src="js/timeline.js?v=5"></script>
+<script src="js/beginnings.js?v=3"></script>
 <script src="js/gospels.js?v=1"></script>
 <script src="js/onebookdeep.js?v=1"></script>
 <script src="js/abc.js?v=1"></script>
@@ -2850,9 +2850,20 @@ function bgRunPreview(params) {
     'He makes a garden before He makes a rule.',
     'He comes looking even after we hide.',
     'He warns Cain before Cain does it.',
-    'He grieves. I did not expect that.'];
-  for (var i = 1; i < day && i <= 5; i++) {
-    bgEntries[i] = { day: i, read_confirmed: 1, god_speaking: sample[i - 1] };
+    'He grieves. I did not expect that.',
+    'He shuts the door Himself.',
+    'He remembers Noah. He doesn'\''t forget people in the flood.',
+    '',
+    'He calls a man with no map.',
+    'He counts the stars with Abraham.',
+    '',
+    'He hears the girl nobody was listening to.',
+    '',
+    'He keeps a promise that looked too late.'];
+  // Sample lines so the timeline has something to show when a scene is
+  // tapped. A few days are left blank on purpose, to show "Write one".
+  for (var i = 1; i < day && i <= sample.length; i++) {
+    if (sample[i - 1]) bgEntries[i] = { day: i, read_confirmed: 1, god_speaking: sample[i - 1] };
   }
   document.getElementById('bgActiveChallenge').style.display = 'block';
   // The registry carries the timeline markers, and preview skips the bootstrap
