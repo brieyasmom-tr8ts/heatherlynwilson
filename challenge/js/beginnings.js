@@ -86,12 +86,13 @@ function bgRenderDay() {
 function bgRenderGrid() {
   var html = '';
   for (var d = 1; d <= BG_TOTAL; d++) {
-    var cls = 'jd-day';
-    if (bgCheckedDays.has(d)) cls += ' done';
+    var cls = 'day-dot';
+    if (bgCheckedDays.has(d)) cls += ' completed';
+    if (d === bgCurrentDay) cls += ' current';
     if (d === bgViewingDay) cls += ' viewing';
     if (d > bgCurrentDay) cls += ' future';
-    html += '<button class="' + cls + '" onclick="bgGoToDay(' + d + ')"' +
-      (d > bgCurrentDay ? ' disabled' : '') + '>' + d + '</button>';
+    html += '<button type="button" class="' + cls + '" onclick="bgGoToDay(' + d + ')"' +
+      (d > bgCurrentDay ? ' disabled' : '') + ' aria-label="Day ' + d + '">' + d + '</button>';
   }
   document.getElementById('bgDayGrid').innerHTML = html;
 }

@@ -1486,6 +1486,11 @@
 .day-dot.completed { background: var(--accent); border-color: var(--accent); color: white; }
 .day-dot.future { opacity: 0.4; cursor: default; }
 .day-dot.viewing { box-shadow: 0 0 0 3px var(--accent); }
+/* Beginnings draws its day dots as buttons, so strip the browser's button look. */
+button.day-dot { padding: 0; font-family: 'Inter', sans-serif; width: 100%; }
+button.day-dot:disabled { cursor: default; }
+#bgGodSave:hover:not(:disabled) { background: var(--accent-deep) !important; }
+#bgGodSave:disabled { opacity: 0.6; cursor: default; }
 .prayer-focus-card { background: var(--bg-warm); border: 1px solid var(--border); border-radius: 8px; padding: 24px; margin-bottom: 24px; }
 .prayer-focus-card h4 { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
 .prayer-focus-card .focus-text { font-family: 'Lora', serif; font-size: 16px; color: var(--ink); line-height: 1.5; margin-bottom: 4px; }
