@@ -371,6 +371,13 @@ All challenges run on Cloudflare (Pages Functions + D1 + a cron Worker).
    (30 reading days + a closing day). Track is `genesis`. No date in the id so it can
    run again. Official start January 1, 2027. Signup: `challenge-beginnings.html`.
    Full build plan: `docs/beginnings-genesis.md`.
+   **The Story Unfolds timeline is a winding trail** (Heather, December 11, 2026):
+   `challenge/js/timeline.js` lays the 14 registry markers out and draws an SVG path
+   through them that draws itself as the reader scrolls, with footprints behind her, a
+   glowing "you are here" marker (between scenes on days with no marker), a line drawing
+   per scene (`tlIcon`, keyed by marker name) and stars at the night scenes (`tlIsNight`).
+   It always shows the whole story; the old "See the whole story" button is gone. Scenes
+   light by the reader's current day of the challenge, not by her ticks.
    Pre-launch emails (7, 3 and 1 day before) are plan `beginnings-drip`, added
    December 11, 2026 with the one-time task `beginningsJanuaryOnce`, which also set every
    daily subject to "Day N: " plus the day's title.
