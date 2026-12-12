@@ -1,15 +1,6 @@
 {
   "posts": [
     {
-      "slug": "proverbs-18-13",
-      "title": "Proverbs 18:13",
-      "excerpt": "We post before we research. We repost before we read the article. We form strong opinions in about four seconds and then broadcast them to everyone we know. And Proverbs calls it what it is. Foolish.",
-      "publish_date": "2026-10-26",
-      "verse": "\"Spouting off before listening to the facts is both shameful and foolish.\"",
-      "verse_ref": "Proverbs 18:13 (NLT)",
-      "description": "Spouting off before listening to the facts is both shameful and foolish. This reads like it was written for the exact culture we are living in."
-    },
-    {
       "slug": "proverbs-20-3",
       "title": "Proverbs 20:3",
       "excerpt": "It takes strength to walk away. It takes real self control to not engage. Anyone can pop off. Anyone can throw punches back. That is not honor. That is just reaction.",
@@ -179,6 +170,15 @@
       "verse": "\"Now Pashhur son of Immer, the priest in charge of the Temple of the Lord, heard what Jeremiah was prophesying.\"",
       "verse_ref": "Jeremiah 20:1 (NLT)",
       "description": "Pashhur was the priest in charge of the temple, and he had God's prophet arrested and beaten. You can hold a position of spiritual leadership and still not know His voice."
+    },
+    {
+      "slug": "jeremiah-22-5",
+      "title": "As Sure As Sure Gets",
+      "excerpt": "God doesn't need to add weight. His word already carries all the weight in the universe. When He swears by His own name, He's not trying to convince anyone. He's just underlining the certainty of what He's saying.",
+      "publish_date": "2026-12-11",
+      "verse": "\"But if you refuse to pay attention to this warning, I swear by my own name, says the Lord, that this palace will become a pile of rubble.\"",
+      "verse_ref": "Jeremiah 22:5 (NLT)",
+      "description": "God swears by His own name in this verse, and Jesus told us not to swear at all. The difference is that God has never once needed to add weight to His word."
     }
   ]
 }
