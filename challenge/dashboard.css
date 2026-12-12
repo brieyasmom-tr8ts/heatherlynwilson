@@ -2143,6 +2143,18 @@ button.day-dot:disabled { cursor: default; }
 @keyframes tlTwinkle { 0%, 100% { opacity: .9; transform: scale(1); } 50% { opacity: .3; transform: scale(.6); } }
 
 /* The walker: where she is on a day between two scenes. */
+/* Stepping stones: one small stop for each day between two scenes. The
+   button is a bigger tap target than the stone drawn inside it. */
+.tl-stone { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: none;
+  background: transparent; display: flex; align-items: center; justify-content: center; z-index: 2; }
+button.tl-stone { cursor: pointer; }
+.tl-stone i { display: block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px solid rgba(255,255,255,0.28); background: #26344a; transition: background .5s ease, border-color .5s ease, box-shadow .5s ease, transform .2s ease; }
+.tl-stone.lit i { background: #e3c088; border-color: #f1d9a8; box-shadow: 0 0 8px rgba(227,192,136,0.55); }
+button.tl-stone:hover i, button.tl-stone:focus-visible i, .tl-stone.open i { transform: scale(1.35); }
+button.tl-stone:focus { outline: none; }
+button.tl-stone:focus-visible i { box-shadow: 0 0 0 3px rgba(227,192,136,0.5); }
+.tl-walker { pointer-events: none; }
 .tl-walker { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; z-index: 3;
   background: #f1d9a8; box-shadow: 0 0 0 4px rgba(227,192,136,0.35), 0 0 18px rgba(227,192,136,0.7);
   opacity: 0; transition: opacity .5s ease; }

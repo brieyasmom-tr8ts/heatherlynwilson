@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/main.css?v=5">
-<link rel="stylesheet" href="dashboard.css?v=10">
+<link rel="stylesheet" href="dashboard.css?v=11">
 </head>
 <body>
 
@@ -1247,9 +1247,9 @@
 <div class="journal-step" id="bgGodBlock" style="background:white;border:1px solid var(--border);border-radius:8px;padding:22px 20px;margin-bottom:24px;">
 <div class="journal-step-header">
 <div class="step-number">2</div>
-<div class="step-label">Who God is</div>
+<div class="step-label">Who God is<span id="bgGodRef" style="font-weight:500;color:var(--accent);"></span></div>
 </div>
-<p class="read-hint" id="bgGodPrompt">One line. What did this show you about Him?</p>
+<p class="read-hint" id="bgGodPrompt">Write one line. What did today's reading show you about Him?</p>
 <textarea id="bgGodLine" rows="2" maxlength="400" placeholder="He&#8230;" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--border);border-radius:6px;font-family:'Lora',Georgia,serif;font-size:16px;line-height:1.6;color:var(--ink);resize:vertical;"></textarea>
 <div style="margin-top:10px;"><button type="button" id="bgGodSave" onclick="bgSaveGodLine(this)" style="padding:11px 26px;background:var(--accent);color:white;border:none;border-radius:6px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.5px;cursor:pointer;">Save</button><span class="save-status" id="bgGodStatus" style="margin-left:10px;"></span></div>
 </div>
@@ -1270,7 +1270,7 @@
 <span><i class="tl-key now"></i>You are here</span>
 </div>
 <div class="tl-path" id="tlStops" role="img"></div>
-<p class="tl-hint">Tap a lit scene to read what you wrote about who God is on those days.</p>
+<p class="tl-hint">Tap a lit scene or stepping stone to read what you wrote about who God is.</p>
 </div>
 <div id="bgJournalSection" style="background:white;border:1px solid var(--border);border-radius:8px;padding:22px 20px;margin-bottom:24px;">
 <h4 style="font-family:'Lora',serif;font-size:18px;font-weight:600;color:var(--ink);margin:0 0 4px;">Who God is, so far</h4>
@@ -2318,8 +2318,8 @@ Scripture quotations taken from The Holy Bible, New International Version&reg; N
 <script src="js/july.js?v=1"></script>
 <script src="js/thanks.js?v=3"></script>
 <script src="js/proverbs.js?v=6"></script>
-<script src="js/timeline.js?v=5"></script>
-<script src="js/beginnings.js?v=4"></script>
+<script src="js/timeline.js?v=6"></script>
+<script src="js/beginnings.js?v=5"></script>
 <script src="js/gospels.js?v=1"></script>
 <script src="js/onebookdeep.js?v=1"></script>
 <script src="js/abc.js?v=1"></script>
