@@ -71,9 +71,9 @@ function tlPosition(marks, day) {
 function tlPathD(pts, rowH, upto) {
   var d = 'M' + pts[0].x + ' 0 C' + pts[0].x + ' ' + (pts[0].y * 0.5) + ' ' +
     pts[0].x + ' ' + (pts[0].y * 0.5) + ' ' + pts[0].x + ' ' + pts[0].y;
-  var k = rowH * 0.62;
   for (var j = 0; j < upto; j++) {
     var a = pts[j], b = pts[j + 1];
+    var k = (b.y - a.y) * 0.62;
     d += ' C' + a.x + ' ' + (a.y + k) + ' ' + b.x + ' ' + (b.y - k) + ' ' + b.x + ' ' + b.y;
   }
   return d;
@@ -169,9 +169,12 @@ function tlLayout() {
   var R = 26;
   var pts = [];
   var stops = box.querySelectorAll('.tl-stop');
+  // A stretch with more stepping stones gets a little more trail, so three
+  // stones between two scenes have room to breathe.
+  var y = top + rowH / 2;
   for (var i = 0; i < marks.length; i++) {
+    if (i > 0) y += rowH + Math.max(0, marks[i].day - marks[i - 1].day - 2) * 18;
     var x = wide ? (i % 2 ? W / 2 + 70 : W / 2 - 70) : (i % 2 ? 84 : 34);
-    var y = top + i * rowH + rowH / 2;
     pts.push({ x: x, y: y });
     var el = stops[i];
     if (!el) continue;
@@ -189,7 +192,7 @@ function tlLayout() {
       label.style.textAlign = 'left';
     }
   }
-  var H = top + marks.length * rowH + 30;
+  var H = y + rowH / 2 + 30;
   box.style.height = H + 'px';
 
   // The trail starts above the first scene (the garden) and runs on below the
