@@ -239,6 +239,18 @@ export async function onRequestPost(context) {
     ).bind(name, email, track, prayer, challenge, personalStartDate, source || "", region || "", utmSource, utmMedium, utmCampaign, utmContent, utmTerm, utmFirstSource, utmFirstMedium, utmFirstCampaign, utmFirstContent, utmFirstTerm, utmLandingPage, utmLastLandingPage, utmReferrer, existingSubscriber ? 0 : 1).run();
   }
 
+  // A brand-new signup, or an update that sets a new start date, means they
+  // are doing this challenge now, so an old archive must not keep its emails
+  // switched off (see challenge-archive.js).
+  const restartedWithDate = !!(existing && body.start_date && /^\d{4}-\d{2}-\d{2}$/.test(body.start_date));
+  if (!existing || restartedWithDate) {
+    try {
+      await context.env.DB.prepare(
+        "UPDATE challenge_archives SET state = ?, restarted_at = datetime('now'), resume_day = 1 WHERE email = ? AND challenge = ? AND (state = 'archived' OR (state = 'resumed' AND resume_day > 1))"
+      ).bind(existing ? "resumed" : "left", email, challenge).run();
+    } catch (e) {}
+  }
+
   // Blog emails are a separate consent from challenge emails. Only join the
   // subscriber list when the signup form's checkbox was actually ticked.
   // (Before August 2026 every challenge signup was silently subscribed.)

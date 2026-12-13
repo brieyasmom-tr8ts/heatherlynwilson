@@ -41,6 +41,9 @@ export async function onRequestPost(context) {
     try { await db.prepare("DELETE FROM challenge_journal WHERE email = ? AND challenge = ?").bind(email, challenge).run(); } catch (e) {}
     // Delete per-challenge email optout
     try { await db.prepare("DELETE FROM challenge_email_optouts WHERE email = ? AND challenge = ?").bind(email, challenge).run(); } catch (e) {}
+    // An archived challenge they leave is no longer archived, so rejoining
+    // later does not come back with its emails switched off.
+    try { await db.prepare("UPDATE challenge_archives SET state = 'left', resume_day = 1 WHERE email = ? AND challenge = ? AND (state = 'archived' OR (state = 'resumed' AND resume_day > 1))").bind(email, challenge).run(); } catch (e) {}
     // Leave any groups for this challenge
     try { await db.prepare("DELETE FROM group_members WHERE email = ? AND group_id IN (SELECT id FROM challenge_groups WHERE challenge = ?)").bind(email, challenge).run(); } catch (e) {}
   } catch (e) {

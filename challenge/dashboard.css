@@ -2223,3 +2223,37 @@ button.tl-medal:focus-visible { outline: 2px solid #f1d9a8; outline-offset: 3px;
 .tk-cloud-sub { font-size: 13px; color: var(--ink-quiet); margin: 0 0 14px; line-height: 1.5; }
 .tk-cloud { text-align: center; line-height: 1.3; }
 .tk-cloud-empty { font-size: 14px; color: var(--ink-quiet); margin: 8px 0; }
+
+/* ── Archive a challenge, and start it again (December 13, 2026) ───────── */
+.archive-foot { border-top: 1px solid var(--border); margin-top: 32px; padding: 22px 0 30px; text-align: center; }
+.archive-foot button { background: none; border: none; color: var(--ink-quiet); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
+.archive-foot button:hover { color: var(--accent); }
+.archive-foot p { font-size: 12px; color: var(--ink-quiet); margin: 6px auto 0; max-width: 460px; line-height: 1.5; }
+.archive-wrap { max-width: 720px; padding-top: 28px; padding-bottom: 48px; }
+.archive-wrap h1 { font-family: 'Lora', serif; font-size: 28px; color: var(--ink); margin: 0 0 4px; }
+.archive-wrap .arch-sub { font-size: 14px; color: var(--ink-soft); margin: 0 0 18px; }
+.arch-status { background: var(--bg-warm); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; font-size: 15px; color: var(--ink); line-height: 1.6; margin-bottom: 22px; }
+.arch-status strong { font-weight: 600; }
+.arch-status .arch-bar { height: 4px; background: white; border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.arch-status .arch-bar div { height: 100%; background: var(--accent); }
+.arch-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 22px; }
+.arch-card h2 { font-family: 'Lora', serif; font-size: 19px; margin: 0 0 12px; color: var(--ink); }
+.arch-choice { display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; }
+.arch-choice:hover { border-color: var(--accent); }
+.arch-choice input { margin-top: 4px; accent-color: var(--accent); }
+.arch-choice strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 2px; }
+.arch-choice span { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+.arch-date-row { margin: 14px 0 6px; }
+.arch-date-row label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-quiet); margin-bottom: 6px; }
+.arch-date-row input { padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--ink); }
+.arch-go { background: var(--accent); color: white; border: none; border-radius: 6px; padding: 12px 22px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+.arch-go:hover { background: var(--accent-deep); }
+.arch-go:disabled { opacity: 0.6; cursor: default; }
+.arch-note { font-size: 12px; color: var(--ink-quiet); margin: 10px 0 0; line-height: 1.5; }
+.arch-entry { border-top: 1px solid var(--bg-soft); padding: 12px 0; }
+.arch-entry:first-of-type { border-top: none; padding-top: 0; }
+.arch-entry-day { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.arch-entry-label { font-size: 12px; font-weight: 600; color: var(--ink-quiet); margin: 6px 0 2px; }
+.arch-entry p { font-family: 'Lora', Georgia, serif; font-size: 15px; line-height: 1.6; color: var(--ink); margin: 0; white-space: pre-wrap; }
+.ch-card-archived { background: var(--bg-soft); }
+.ch-card-archived .ch-card-status { color: var(--ink-soft); }

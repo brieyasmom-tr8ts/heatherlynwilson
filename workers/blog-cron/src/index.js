@@ -2624,12 +2624,34 @@ async function loadEmailOptouts(env) {
     ).all();
     (p.results || []).forEach(r => out.pair.add(r.email + "|" + r.challenge));
   } catch (e) {}
+  // Challenges a reader archived from the dashboard (December 13, 2026). Kept
+  // apart from the opt-outs on purpose: archiving is not unsubscribing, so the
+  // Brevo list sync must not treat it as one. Every challenge email still
+  // stops while it is archived. See functions/api/challenge-archive.js.
+  out.archived = new Set();
+  try {
+    // A challenge picked back up from a later day, on a date still to come,
+    // stays quiet until that date. Its start date was moved back so that the
+    // picked date lands on the right day, so without this the reader would be
+    // sent the early days again in the meantime.
+    const todayIso = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    const a = await env.DB.prepare(
+      "SELECT email, challenge FROM challenge_archives WHERE state = 'archived' OR (state = 'resumed' AND resume_day > 1 AND resume_on > ?)"
+    ).bind(todayIso).all();
+    (a.results || []).forEach(r => out.archived.add(String(r.email || "").trim().toLowerCase() + "|" + r.challenge));
+  } catch (e) {}
   return out;
+}
+
+function challengeArchived(optouts, email, challengeId) {
+  if (!optouts || !optouts.archived) return false;
+  return optouts.archived.has(String(email || "").trim().toLowerCase() + "|" + challengeId);
 }
 
 function challengeEmailStopped(optouts, email, challengeId) {
   if (!optouts) return false;
   if (optouts.challenge.has(email)) return true;
+  if (challengeArchived(optouts, email, challengeId)) return true;
   return optouts.pair.has(email + "|" + challengeId);
 }
 
@@ -2672,6 +2694,21 @@ async function sendOneChallenge(env, cfg, todayDate, optouts) {
       "SELECT email, MAX(checked_at) as last_at FROM challenge_checkins WHERE challenge = ? GROUP BY email"
     ).bind(cfg.id).all();
     (q.results || []).forEach(r => { lastCheckin[r.email] = r.last_at; });
+  } catch (e) {}
+  // Someone who picked an archived challenge back up has not checked in for
+  // a while, but choosing a date to start again is engagement. Count the date
+  // they picked as their last check-in so they get daily emails again rather
+  // than dropping straight to the Monday catch-up.
+  try {
+    const q = await env.DB.prepare(
+      "SELECT email, MAX(resume_on) AS resume_on FROM challenge_archives WHERE challenge = ? AND state IN ('resumed', 'past') AND resume_on IS NOT NULL GROUP BY email"
+    ).bind(cfg.id).all();
+    const todayIso = todayDate.toISOString().slice(0, 10);
+    (q.results || []).forEach(r => {
+      if (!r.resume_on || r.resume_on > todayIso) return;
+      const prev = lastCheckin[r.email];
+      if (!prev || String(prev).slice(0, 10) < r.resume_on) lastCheckin[r.email] = r.resume_on;
+    });
   } catch (e) {}
 
   // Last email open/click per address (written by /api/brevo-events).
@@ -4624,7 +4661,10 @@ async function sendFollowUpEmails(env) {
   const fuBlocked = await loadBlockedEmails(env);
   let sent = 0;
   for (const email of Object.keys(byEmail)) {
-    const signups = byEmail[email];
+    // An archived challenge is set aside, so it says nothing about where
+    // they stand. Leave it out rather than skipping the person.
+    const signups = byEmail[email].filter(s => !challengeArchived(fuOptouts, email, s.challenge));
+    if (!signups.length) continue;
     if (fuBlocked.has(email)) continue;
     // Skip follow-ups if they stopped emails globally or for any of
     // their challenges. If they said "less email", honor it.
