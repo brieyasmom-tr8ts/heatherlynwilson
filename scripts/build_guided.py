@@ -400,6 +400,10 @@ def build_main_epub(src):
             if tag.startswith("h"):
                 blocks.append('<h3 class="r-sub">' + h + "</h3>")
                 continue
+            if tag == "p" and not blocks and re.fullmatch(r"GUIDE30: [A-Z0-9 ]*CONNECTION DAY\.?", t):
+                # v16 opens chapters with a countdown line; give it the old day-marker look.
+                blocks.append('<h3 class="r-sub">' + h + "</h3>")
+                continue
             if t in carry and text_of(re.sub(r"<br>", " ", h)) == t and t not in carried:
                 blocks.append(carry[t])
                 carried.append(t)
