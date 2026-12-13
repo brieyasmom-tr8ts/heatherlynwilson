@@ -1064,7 +1064,7 @@ only list that is guaranteed current.
   chapter in `manuscript_readers` was not remapped. A second pass (`rematchGuidedHighlightsOnce`) re-matched highlights after six
   breaks moved, and a third (`rematchGuidedLooseOnce`) places highlights on passages Heather
   has since rewritten by matching most of their words (four-word pieces, at least half).
-- **Guided v12 and v13 from an EPUB (December 13, 2026).** v13 (`Guided_v13.epub`, same day, about 63,100 words) kept the same 41 chapters, so no reading spots moved again. Heather sent v12 as `Guided_v12.epub`
+- **Guided v12 and v13 from an EPUB (December 13, 2026).** v13 (`Guided_v13.epub`, same day, about 63,100 words) kept the same 41 chapters, so no reading spots moved again. v14 (`Guided_v14.epub`, same day) kept them too. Heather sent v12 as `Guided_v12.epub`
   (41 chapters, about 63,600 words; old Chapters 24 and 25 are now Chapter 24, so old 25-42
   are now 24-41; the 11/12, 28/29 and 30/31 breaks also moved a few paragraphs). Build from
   an EPUB with `python3 -I scripts/build_guided.py <file>.epub`. The EPUB has only `<p>`
