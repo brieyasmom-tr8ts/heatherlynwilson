@@ -1075,9 +1075,9 @@ only list that is guaranteed current.
   the EPUB. v12 has no scene breaks at all (the four ✦✦✦ dividers and two "* * *" lines are
   gone in her file). Reading spots: `LAYOUT`/`LAYOUT_MOVE_FROM` in the script move a saved
   `gd_chapter` at old Chapter 25 or later back one, once per browser (`gd_layout`). Server
-  notes and reader progress were moved by the one-time task `remapGuidedNotesV12Once`
-  (`workers/blog-cron/src/guided-notes-remap-2026-12-13.js`), old values in
-  `guided_notes_remap_backup_v12` and `guided_readers_remap_backup_v12`.
+  notes (`manuscript_notes_v2`) and reader progress (`manuscript_readers`) saved before v12
+  went live (2026-12-13 14:11:20 UTC) have NOT been moved yet: a note left on old Chapter 25
+  or later shows one chapter late until a one-time remap runs (waiting on Heather's OK).
 
 ## Social Auto-Posting
 
