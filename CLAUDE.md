@@ -120,7 +120,7 @@ heatherlynwilson/
 ├── admin.html              # HeatherLyn Dashboard (admin, noindex)
 ├── admin-emails.html       # Challenge email editor (admin)
 ├── manuscript.html         # Password-protected book reader for launch team (noindex)
-├── guided.html             # Reader for the novel Guided, built by scripts/build_guided.py (noindex)
+├── guided.html             # Reader for the novel Guided (v12, 41 chapters), built by scripts/build_guided.py (noindex)
 ├── content-queue/          # Queued blog posts (auto-publish MWF)
 │   └── schedule.json       # Publish schedule (skip in publish script)
 ├── functions/api/          # Cloudflare Pages Functions (API endpoints)
@@ -1064,6 +1064,20 @@ only list that is guaranteed current.
   chapter in `manuscript_readers` was not remapped. A second pass (`rematchGuidedHighlightsOnce`) re-matched highlights after six
   breaks moved, and a third (`rematchGuidedLooseOnce`) places highlights on passages Heather
   has since rewritten by matching most of their words (four-word pieces, at least half).
+- **Guided v12 from an EPUB (December 13, 2026).** Heather sent v12 as `Guided_v12.epub`
+  (41 chapters, about 63,600 words; old Chapters 24 and 25 are now Chapter 24, so old 25-42
+  are now 24-41; the 11/12, 28/29 and 30/31 breaks also moved a few paragraphs). Build from
+  an EPUB with `python3 -I scripts/build_guided.py <file>.epub`. The EPUB has only `<p>`
+  lines (no subheadings, colors, centering or scene-break rules) and marks journal entries
+  with span classes `mara` (Caveat, `.g-hand-a`) and `mom` (Indie Flower, `.g-hand-b`). The
+  script keeps the old look (subheading, red, centered) for any line whose words are
+  unchanged, reading it from the guided.html being replaced, and checks every word against
+  the EPUB. v12 has no scene breaks at all (the four ✦✦✦ dividers and two "* * *" lines are
+  gone in her file). Reading spots: `LAYOUT`/`LAYOUT_MOVE_FROM` in the script move a saved
+  `gd_chapter` at old Chapter 25 or later back one, once per browser (`gd_layout`). Server
+  notes and reader progress were moved by the one-time task `remapGuidedNotesV12Once`
+  (`workers/blog-cron/src/guided-notes-remap-2026-12-13.js`), old values in
+  `guided_notes_remap_backup_v12` and `guided_readers_remap_backup_v12`.
 
 ## Social Auto-Posting
 

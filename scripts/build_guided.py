@@ -4,6 +4,8 @@
 Usage:
   python3 -I scripts/build_guided.py path/to/guided-export.html
       Rebuild the book from a Google Doc "download as web page (.html)" export.
+  python3 -I scripts/build_guided.py path/to/Guided.epub
+      Rebuild the book from an EPUB (Heather sent v12 this way, December 13, 2026).
   python3 -I scripts/build_guided.py --keep-book
       Keep the chapters already in guided.html and only refresh the reader
       around them from manuscript.html (after a fix to the Built to Shine
@@ -44,6 +46,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(ROOT, "manuscript.html")
 OUT = os.path.join(ROOT, "guided.html")
 TITLE = "Guided"
+
+# Reading spots are saved as a chapter position (gd_chapter), so a merge or a
+# split moves everyone after it to the wrong chapter. When the layout changes,
+# give it a new name here and say how old positions move. v12 (December 13,
+# 2026): old Chapters 24 and 25 became Chapter 24, so old Chapter 25 and later
+# move back one. Positions are 0-based: old Chapter 25 is 24.
+LAYOUT = "v12-41ch"
+LAYOUT_MOVE_FROM = 24   # saved positions at or after this move back one
 
 HAND_A = "Caveat"
 HAND_B = "Indie Flower"
@@ -236,6 +246,196 @@ def build_main(src):
     return "\n".join(main), chapters, dropped, words
 
 
+# ─── EPUB input (December 13, 2026) ─────────────────────────────────────────
+# Heather's v12 came as an EPUB, not a doc export. Its chapters are ch01.xhtml
+# ... in the spine, each "<h1>Chapter N</h1>" then <p> paragraphs that end in a
+# <br/>. Journal entries are spans: class "mara" (Caveat, Mara's journal) and
+# class "mom" (Indie Flower, Mom's journal), the same two fonts the reader
+# already shows as g-hand-a and g-hand-b. Kept: <em>, <strong>, <u>, inner <br>.
+# The EPUB carries no subheadings, colors or centering: every line is a <p>.
+# So the lines that were a subheading, red, or centered in the reader before
+# (the day markers like "Friday, 15 days until Guide30" and the red
+# "23 days until Guide30.") keep that look when their words are unchanged.
+# A line Heather reworded comes out as a plain paragraph.
+EPUB_HAND = {"mara": "g-hand g-hand-a", "mom": "g-hand g-hand-b"}
+
+
+def epub_inline(fragment):
+    """EPUB paragraph inner html -> reader html. Returns (html, {cls: chars}, total)."""
+    out = []
+    stack = []   # open span classes
+    counts = {}
+    tot = 0
+    for m in re.finditer(r"<(/?)([a-zA-Z0-9]+)([^>]*?)(/?)>|([^<]+)", fragment):
+        if m.group(5) is not None:
+            raw = html.unescape(m.group(5))
+            n = len(re.sub(r"\s", "", raw))
+            tot += n
+            for c in stack:
+                if c:
+                    counts[c] = counts.get(c, 0) + n
+            out.append(esc(raw))
+            continue
+        close, tag, attrs, selfclose = m.group(1), m.group(2).lower(), m.group(3), m.group(4)
+        if tag == "br":
+            out.append("<br>")
+        elif tag in ("em", "strong", "u"):
+            out.append("<%s%s>" % ("/" if close else "", tag))
+        elif tag == "i":
+            out.append("</em>" if close else "<em>")
+        elif tag == "b":
+            out.append("</strong>" if close else "<strong>")
+        elif tag == "span":
+            if close:
+                if stack:
+                    stack.pop()
+            elif not selfclose:
+                cm = re.search(r'class="([^"]*)"', attrs)
+                cls = cm.group(1).strip() if cm else ""
+                if cls and cls not in EPUB_HAND:
+                    raise SystemExit("Unknown span class in the EPUB: %r" % cls)
+                stack.append(cls)
+        elif tag == "a":
+            pass
+        else:
+            raise SystemExit("Unexpected tag inside a paragraph: <%s>" % tag)
+    f = "".join(out)
+    for _ in range(3):
+        f = re.sub(r"</(em|strong|u)>(\s*)<\1>", r"\2", f)
+    # Breaks at the very start or end, inside or outside the formatting tags.
+    for _ in range(4):
+        f = re.sub(r"[ \t\r\n ]+", " ", f)
+        f = re.sub(r"^(\s|<br>)+|(\s|<br>)+$", "", f)
+        f = re.sub(r"(\s|<br>)+(</(?:em|strong|u)>)$", r"\2", f)
+        f = re.sub(r"^(<(?:em|strong|u)>)(\s|<br>)+", r"\1", f)
+    f = re.sub(r"<(em|strong|u)></\1>", "", f)
+    return f, counts, tot
+
+
+def epub_chapter_files(src):
+    import zipfile
+    z = zipfile.ZipFile(src)
+    names = z.namelist()
+    container = z.read("META-INF/container.xml").decode("utf-8")
+    opf_path = re.search(r'full-path="([^"]+)"', container).group(1)
+    opf = z.read(opf_path).decode("utf-8")
+    base = opf_path.rsplit("/", 1)[0] + "/" if "/" in opf_path else ""
+    hrefs = {}
+    for m in re.finditer(r"<item\b([^>]*)/?>", opf):
+        a = m.group(1)
+        i = re.search(r'\bid="([^"]+)"', a)
+        h = re.search(r'\bhref="([^"]+)"', a)
+        if i and h:
+            hrefs[i.group(1)] = h.group(1)
+    files = []
+    for m in re.finditer(r'<itemref\b[^>]*\bidref="([^"]+)"', opf):
+        path = base + hrefs[m.group(1)]
+        if path not in names:
+            raise SystemExit("Spine file missing from the EPUB: " + path)
+        files.append((path, z.read(path).decode("utf-8")))
+    return files
+
+
+def old_formatting():
+    """Lines in the current guided.html that had a look the EPUB cannot carry."""
+    keep = {}
+    if not os.path.exists(OUT):
+        return keep
+    cur = open(OUT, encoding="utf-8").read()
+    cur = cur[cur.index('<main class="reader" id="reader">'):cur.index("</main>")]
+    for m in re.finditer(r'<h3 class="r-sub">.*?</h3>|<p class="[^"]*g-center[^"]*">.*?</p>|<p[^>]*>(?:(?!</p>).)*g-red(?:(?!</p>).)*</p>', cur, re.S):
+        t = text_of(re.sub(r"<br\s*/?>", " ", m.group(0)))
+        if t:
+            keep[t] = re.sub(r"<br>(</span>)?(</h3>|</p>)$", r"\1\2", m.group(0))
+    return keep
+
+
+def build_main_epub(src):
+    carry = old_formatting()
+    carried = []
+    chapters = []
+    dropped = []
+    kept_text = []
+    doc_text = []
+    for path, raw in epub_chapter_files(src):
+        body = raw[raw.index("<body"):]
+        body = body[body.index(">") + 1:]
+        body = body[:body.rindex("</body>")]
+        if not re.search(r"<h1\b[^>]*>\s*Chapter\s+\d+\s*</h1>", body):
+            # The title page (Guided, Heather Lyn Wilson): the reader has its own.
+            dropped.append(text_of(re.sub(r"<br\s*/?>", " ", body)))
+            continue
+        for m in re.finditer(r"<(p|h[1-6])\b([^>]*)>(.*?)</\1>|<hr\b[^>]*>", body, re.S):
+            if m.group(0).startswith("<hr"):
+                if chapters and (not chapters[-1][2] or chapters[-1][2][-1] != DIVIDER):
+                    chapters[-1][2].append(DIVIDER)
+                continue
+            tag, attrs, inner = m.group(1), m.group(2), m.group(3)
+            t = text_of(re.sub(r"<br\s*/?>", " ", inner))
+            if not t:
+                continue
+            doc_text.append(t)
+            if tag == "h1":
+                mm = re.match(r"^Chapter\s+(\d+)$", t)
+                if not mm:
+                    raise SystemExit("Unexpected top-level heading: %r" % t)
+                chapters.append(("ch" + mm.group(1), t, []))
+                kept_text.append(t)
+                continue
+            if not chapters:
+                raise SystemExit("Text before Chapter 1: %r" % t[:80])
+            cid, heading, blocks = chapters[-1]
+            if tag == "p" and t == heading and not blocks:
+                dropped.append(t)
+                doc_text.pop()
+                continue
+            if tag == "p" and re.fullmatch(r"[-‐-―−]{3,}", t.replace(" ", "")):
+                dropped.append(t)
+                doc_text.pop()
+                if not blocks or blocks[-1] != DIVIDER:
+                    blocks.append(DIVIDER)
+                continue
+            h, counts, tot = epub_inline(inner)
+            kept_text.append(text_of(re.sub(r"<br>", " ", h)))
+            if tag.startswith("h"):
+                blocks.append('<h3 class="r-sub">' + h + "</h3>")
+                continue
+            if t in carry and text_of(re.sub(r"<br>", " ", h)) == t and t not in carried:
+                blocks.append(carry[t])
+                carried.append(t)
+                continue
+            cls = [EPUB_HAND[c] for c in EPUB_HAND if tot and counts.get(c, 0) * 2 > tot]
+            pcls = re.search(r'class="([^"]*)"', attrs)
+            if pcls:
+                for c in pcls.group(1).split():
+                    if c in EPUB_HAND and EPUB_HAND[c] not in cls:
+                        cls.append(EPUB_HAND[c])
+            blocks.append(("<p class=\"%s\">" % " ".join(cls) if cls else "<p>") + h + "</p>")
+
+    nums = [int(c[0][2:]) for c in chapters]
+    if nums != list(range(1, len(nums) + 1)):
+        raise SystemExit("Chapters are not numbered 1 to N in order: %r" % nums)
+    norm = lambda xs: re.sub(r"\s+", " ", " ".join(xs)).replace(" ", " ").split()
+    want, got = norm(doc_text), norm(kept_text)
+    if want != got:
+        for i, (a, b) in enumerate(zip(want, got)):
+            if a != b:
+                raise SystemExit("Text differs at word %d: epub %r vs reader %r" % (i, " ".join(want[i-5:i+5]), " ".join(got[i-5:i+5])))
+        raise SystemExit("Text length differs: epub %d words, reader %d" % (len(want), len(got)))
+
+    main = ['<main class="reader" id="reader">']
+    for cid, heading, blocks in chapters:
+        main.append('<div class="chapter" id="%s">' % cid)
+        main.append('<h2 class="r-title">%s</h2>' % esc(heading))
+        main.extend(blocks)
+        main.append("</div>")
+    main.append("</main>")
+    print("kept their old look (subheading, red or centered): %d of %d" % (len(carried), len(carry)))
+    for t in sorted(set(carry) - set(carried)):
+        print("  no longer in the book word for word, now plain or gone: %r" % t)
+    return "\n".join(main), chapters, dropped, len(got)
+
+
 def chapters_from_main(main_html):
     out = []
     for m in re.finditer(r'<div class="chapter" id="(ch\d+)">\s*<h2 class="r-title">(.*?)</h2>', main_html):
@@ -294,6 +494,18 @@ def build_page(main_html, chapters):
     if left:
         raise SystemExit("Some storage keys still say bts_: %r" % left[:5])
 
+    # 5b. Move a reading spot saved under the old chapter layout, once per browser.
+    old_restore = "function restorePosition(){\n  var saved=parseInt(localStorage.getItem('gd_chapter')||'0');"
+    if t.count(old_restore) != 1:
+        raise SystemExit("Template changed: restorePosition not found")
+    t = t.replace(old_restore, (
+        "function restorePosition(){\n"
+        "  // The chapter layout changed (scripts/build_guided.py, LAYOUT): move a spot saved under the old one.\n"
+        "  try{if(localStorage.getItem('gd_layout')!=='%s'){var s0=parseInt(localStorage.getItem('gd_chapter')||'0');"
+        "if(localStorage.getItem('gd_chapter')!==null&&s0>=%d)localStorage.setItem('gd_chapter',s0-1);"
+        "localStorage.setItem('gd_layout','%s');}}catch(e){}\n"
+        "  var saved=parseInt(localStorage.getItem('gd_chapter')||'0');") % (LAYOUT, LAYOUT_MOVE_FROM, LAYOUT), 1)
+
     # 6. Label every notes and progress call with the book.
     # Bodies: every object that carries the password also carries the book.
     t, n_body = re.subn(r"pass_hash:(BTS_HASH|passHash)\b", r"pass_hash:\1,book:'guided'", t)
@@ -332,6 +544,8 @@ def main():
         main_html = cur[a:b]
         chapters = chapters_from_main(main_html)
         dropped, words = [], len(text_of(main_html).split())
+    elif len(args) == 1 and args[0].lower().endswith(".epub"):
+        main_html, chapters, dropped, words = build_main_epub(args[0])
     elif len(args) == 1:
         main_html, chapters, dropped, words = build_main(args[0])
     else:
