@@ -439,9 +439,9 @@ export async function onRequestPost(context) {
         badge: "ONE BOOK DEEP",
         heading: `You are in, ${name || "friend"}!`,
         lines: [
-          `Starting ${formatDateShort(pStart)}, you will read the whole book of 1 Peter every day for 31 days. All five chapters. The same book, every morning.`,
+          `Starting ${formatDateShort(pStart)}, you will read the whole book of 1 Peter every day for 28 days. All five chapters. The same book, every morning.`,
           "That sounds repetitive because it is. Repetition is how the Word gets from your head to your heart. By the end, Peter will be part of you.",
-          "Every day I will give you one place in 1 Peter where we find hope, and one question to sit with. By day 31 you should be able to say why you have hope, in your own words."
+          "Every day I will give you one place in 1 Peter where we find hope, and one question to sit with. By day 28 you should be able to say why you have hope, in your own words."
         ],
         inviteFallback: "heatherlynwilson.com/challenge-first-peter",
         footerName: "One Book Deep at heatherlynwilson.com"
