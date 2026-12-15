@@ -981,6 +981,9 @@ only list that is guaranteed current.
 - **Highlights:** select text → tap Highlight → add optional note. Gold marks with pencil icon.
 - **Notes:** per-chapter textarea at bottom, saves to server via `/api/manuscript-notes`
 - **Admin view:** Manuscript Notes section in admin dashboard shows highlighted passages + reader notes
+- **Mark all as complete (December 15, 2026).** Each reader's card in Manuscript Notes has a
+  "Mark all as complete (N)" box. After a confirm it marks every open note from that reader, for
+  the book being shown, as reviewed in one PUT `{ ids, reviewed: true }` to `/api/manuscript-notes`.
 - **Content:** static snapshot from Google Drive. Must manually rebuild if manuscript changes.
 - noindex/nofollow, not linked from anywhere
 - **Launch Team tab** (added September 2026): two sidebar entries after A Commissioning,
