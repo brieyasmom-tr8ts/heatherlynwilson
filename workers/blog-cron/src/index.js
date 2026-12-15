@@ -2,6 +2,7 @@ import { PROVERBS_VOICE_EDITS, PROVERBS_LITTLES } from "./proverbs-voice-2026-10
 import { brevoListSync } from "./brevo-sync.js";
 import { remapGuidedNotesOnce, rematchGuidedHighlightsOnce, rematchGuidedLooseOnce } from "./guided-notes-remap-2026-10-20.js";
 import { gospelsEmailFixesOnce } from "./gospels-emails-2026-11-24.js";
+import { gospelsBeginningsBlockOnce } from "./gospels-beginnings-block-2026-12-15.js";
 import { beginningsJanuaryOnce, BEGINNINGS_DRIP_EMAILS } from "./beginnings-january-2026-12-11.js";
 import { beginningsWelcomeCheckOnce } from "./beginnings-welcome-check-2026-12-15.js";
 /**
@@ -73,6 +74,7 @@ export default {
     try { await rematchGuidedLooseOnce(env); } catch (e) { console.error("Guided notes loose:", e.message); }
     try { await btsAnnouncementTick(env); } catch (e) { console.error("BTS announcement:", e.message); }
     try { await gospelsEmailFixesOnce(env, diagPut); } catch (e) { console.error("Gospels email fixes:", e.message); }
+    try { await gospelsBeginningsBlockOnce(env, diagPut); } catch (e) { console.error("Gospels Beginnings block:", e.message); }
     try { await beginningsJanuaryOnce(env, diagPut); } catch (e) { console.error("Beginnings January:", e.message); }
     try { await beginningsWelcomeCheckOnce(env, diagPut); } catch (e) { console.error("Beginnings welcome check:", e.message); }
     // The two main sends fire at both UTC hours (summer and winter) and run only
