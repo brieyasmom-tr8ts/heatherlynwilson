@@ -449,6 +449,23 @@ export async function onRequestPost(context) {
         inviteFallback: "heatherlynwilson.com/challenge-first-peter",
         footerName: "One Book Deep at heatherlynwilson.com"
       });
+    } else if (challenge === "beginnings-genesis") {
+      // Beginnings had no welcome of its own and fell through to the July
+      // Bible in 31 Days email (found December 15, 2026, from a reader's reply).
+      const bDash = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#beginnings-genesis`;
+      const bStart = personalStartDate || "2027-01-01";
+      subject = "You are in! Beginnings starts " + formatDateShort(bStart) + ".";
+      htmlContent = buildSimpleWelcomeEmail(name, bDash, unsubUrl, groupInviteUrl, {
+        badge: "BEGINNINGS",
+        heading: `You are in, ${name || "friend"}!`,
+        lines: [
+          `Starting ${formatDateShort(bStart)}, you'll get one email from me each morning with that day's chapters of Genesis and a short note.`,
+          "All of Genesis in a month, from the first light to a coffin in Egypt. One or two chapters a morning, about fifteen minutes.",
+          "Each day there's one question: what did this show you about God? You write one line about it on your dashboard. By the end you'll have thirty, and a timeline of the whole story."
+        ],
+        inviteFallback: "heatherlynwilson.com/challenge-beginnings",
+        footerName: "Beginnings at heatherlynwilson.com"
+      });
     } else if (challenge === "abc-memory-2027") {
       const abcDash = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#abc-memory-2027`;
       const abcStart = personalStartDate;
@@ -557,6 +574,10 @@ async function sendFirstDayEmail(db, origin, apiKey, challenge, track, name, ema
     plan = track === "luke" ? "luke" : "gospels";
     contentUrl = origin + "/challenge/emails-" + plan + ".json"; hash = "#december-gospels-2026"; total = 31;
     footer = "the God With Us challenge"; invite = "heatherlynwilson.com/challenge-gospels";
+  } else if (challenge === "beginnings-genesis") {
+    plan = "beginnings";
+    contentUrl = origin + "/challenge/emails-beginnings.json"; hash = "#beginnings-genesis"; total = 31;
+    footer = "the Beginnings challenge"; invite = "heatherlynwilson.com/challenge-beginnings";
   } else {
     plan = ["new-testament", "chronological", "bible-90", "chrono-90", "ot-90", "nt-90"].includes(track) ? track : "full-bible";
     contentUrl = origin + "/challenge/emails-" + plan + ".json";
