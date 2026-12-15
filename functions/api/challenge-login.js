@@ -185,6 +185,22 @@ export async function onRequestGet(context) {
     });
   } catch (e) {}
 
+  // Challenges the reader has set aside (state 'archived') and earlier rounds
+  // they set aside and then started fresh (state 'past'). See challenge-archive.js.
+  const archivedByChallenge = {};
+  const attemptsByChallenge = {};
+  try {
+    const ar = await context.env.DB.prepare(
+      "SELECT id, challenge, track, start_date, archived_on, day_reached, last_day, days_done, total, state, resume_on, resume_day FROM challenge_archives WHERE email = ? AND (state IN ('archived', 'past') OR (state = 'resumed' AND resume_day > 1 AND resume_on > ?)) ORDER BY id ASC"
+    ).bind(email, new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" })).all();
+    (ar.results || []).forEach(function(a) {
+      const row = { id: a.id, track: a.track, start_date: a.start_date, archived_on: a.archived_on, day_reached: a.day_reached, last_day: a.last_day, days_done: a.days_done, total: a.total, resume_on: a.resume_on, resume_day: a.resume_day, pending: a.state === "resumed" };
+      // A pick-up waiting for its date is still shown as archived until then.
+      if (a.state !== "past") archivedByChallenge[a.challenge] = row;
+      else (attemptsByChallenge[a.challenge] = attemptsByChallenge[a.challenge] || []).push(row);
+    });
+  } catch (e) {}
+
   return json({
     success: true,
     user: {
@@ -197,7 +213,9 @@ export async function onRequestGet(context) {
           prayer: r.prayer,
           personal_start_date: r.personal_start_date || defaultStarts[r.challenge] || "2026-07-01",
           days_done: doneByChallenge[r.challenge] || 0,
-          completions: completionsByChallenge[r.challenge] || []
+          completions: completionsByChallenge[r.challenge] || [],
+          archived: archivedByChallenge[r.challenge] || null,
+          past_attempts: attemptsByChallenge[r.challenge] || []
         };
       })
     }

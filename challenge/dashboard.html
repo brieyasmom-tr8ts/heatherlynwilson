@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/main.css?v=5">
-<link rel="stylesheet" href="dashboard.css?v=6">
+<link rel="stylesheet" href="dashboard.css?v=12">
 </head>
 <body>
 
@@ -1247,18 +1247,18 @@
 <div class="journal-step" id="bgGodBlock" style="background:white;border:1px solid var(--border);border-radius:8px;padding:22px 20px;margin-bottom:24px;">
 <div class="journal-step-header">
 <div class="step-number">2</div>
-<div class="step-label">Who God is</div>
+<div class="step-label">Who God is<span id="bgGodRef" style="font-weight:500;color:var(--accent);"></span></div>
 </div>
-<p class="read-hint" id="bgGodPrompt">One line. What did this show you about Him?</p>
+<p class="read-hint" id="bgGodPrompt">Write one line. What did today's reading show you about Him?</p>
 <textarea id="bgGodLine" rows="2" maxlength="400" placeholder="He&#8230;" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--border);border-radius:6px;font-family:'Lora',Georgia,serif;font-size:16px;line-height:1.6;color:var(--ink);resize:vertical;"></textarea>
-<div style="margin-top:10px;"><button type="button" class="rec-btn" id="bgGodSave" onclick="bgSaveGodLine(this)">Save</button><span class="save-status" id="bgGodStatus" style="margin-left:10px;"></span></div>
+<div style="margin-top:10px;"><button type="button" id="bgGodSave" onclick="bgSaveGodLine(this)" style="padding:11px 26px;background:var(--accent);color:white;border:none;border-radius:6px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.5px;cursor:pointer;">Save</button><span class="save-status" id="bgGodStatus" style="margin-left:10px;"></span></div>
 </div>
 
 <div class="james-day-grid" id="bgDayGrid"></div>
 
 <div class="tl-card" id="tlCard" style="display:none;">
 <h3>The Story Unfolds</h3>
-<p class="tl-sub">Out of darkness, piece by piece. Each marker lights as you finish its reading.</p>
+<p class="tl-sub">Out of darkness, piece by piece. Each scene comes to life as you reach it.</p>
 <div class="tl-bar-row">
 <span class="tl-bar-label">The story so far</span>
 <div class="tl-bar"><div class="tl-bar-fill" id="tlFill" style="width:0%"></div></div>
@@ -1269,9 +1269,8 @@
 <span><i class="tl-key off"></i>Sealed</span>
 <span><i class="tl-key now"></i>You are here</span>
 </div>
-<div class="tl-path" id="tlStops"></div>
-<button type="button" class="tl-more" id="tlMore" onclick="tlToggle()"></button>
-<p class="tl-hint">Markers stay sealed until you have read that day.</p>
+<div class="tl-path" id="tlStops" role="img"></div>
+<p class="tl-hint">Tap a lit scene or stepping stone to read what you wrote about who God is.</p>
 </div>
 <div id="bgJournalSection" style="background:white;border:1px solid var(--border);border-radius:8px;padding:22px 20px;margin-bottom:24px;">
 <h4 style="font-family:'Lora',serif;font-size:18px;font-weight:600;color:var(--ink);margin:0 0 4px;">Who God is, so far</h4>
@@ -1880,6 +1879,13 @@
 <!-- end gospelsView -->
 
 
+<!-- Archived challenge, or a past attempt: progress, notes, start again.
+     Filled in by renderArchiveView(). -->
+<div id="archiveView" style="display:none;">
+<div class="back-nav"><div class="wrap"><button class="back-btn" onclick="goHome()">&#8592; All Challenges</button></div></div>
+<div class="wrap archive-wrap" id="archiveBody"></div>
+</div>
+
 <!-- ABC Memory Challenge view -->
 <div id="abcView" style="display:none;">
 
@@ -2319,8 +2325,8 @@ Scripture quotations taken from The Holy Bible, New International Version&reg; N
 <script src="js/july.js?v=1"></script>
 <script src="js/thanks.js?v=3"></script>
 <script src="js/proverbs.js?v=6"></script>
-<script src="js/timeline.js?v=2"></script>
-<script src="js/beginnings.js?v=2"></script>
+<script src="js/timeline.js?v=7"></script>
+<script src="js/beginnings.js?v=5"></script>
 <script src="js/gospels.js?v=1"></script>
 <script src="js/onebookdeep.js?v=1"></script>
 <script src="js/abc.js?v=1"></script>
@@ -2342,6 +2348,10 @@ var CHALLENGE_START = new Date('2026-07-01T00:00:00');
 
 // Which challenges this user is enrolled in (set at login)
 var userChallenges = [];
+// Challenges this reader archived (or picked back up from a later date that
+// has not come yet). Kept out of userChallenges so every view and the home
+// screen treat them as set aside. See renderArchiveView().
+var archivedChallenges = [];
 var julyChallenge = null;
 // One Book Deep is a format, not a single book: read one short book every day
 // for a month. Which book lives in the reader's track, so adding a book is an
@@ -2620,6 +2630,8 @@ var abcChallenge = null;
       } else {
         userChallenges = [{ challenge: 'july-2026', track: data.user.track || 'full-bible', personal_start_date: data.user.personal_start_date || '2026-07-01' }];
       }
+      archivedChallenges = userChallenges.filter(function(c) { return !!c.archived; });
+      userChallenges = userChallenges.filter(function(c) { return !c.archived; });
       userChallenges.forEach(function(c) {
         if (c.challenge === 'july-2026') julyChallenge = c;
         if (c.challenge === 'august-james-2026') obdJames = c;
@@ -2662,6 +2674,19 @@ window.addEventListener('hashchange', function() {
 });
 
 function navigate(hash) {
+  navigateView(hash);
+  renderArchiveFoot();
+}
+
+function navigateView(hash) {
+  if (hash && hash.indexOf('attempt-') === 0) {
+    showArchiveView(null, hash.slice(8));
+    return;
+  }
+  if (hash && findArchived(hash)) {
+    showArchiveView(hash, null);
+    return;
+  }
   if (hash === 'july-2026' && julyChallenge) {
     showJulyView();
   } else if (hash === 'august-james-2026' && obdJames) {
@@ -2680,7 +2705,7 @@ function navigate(hash) {
     showGospelsView();
   } else if (hash === 'abc-memory-2027' && abcChallenge) {
     showAbcView();
-  } else if (userChallenges.length === 1) {
+  } else if (userChallenges.length === 1 && !dashHasHome()) {
     // Only one challenge: skip the home screen and go straight to it
     if (julyChallenge) showJulyView();
     else if (jamesChallenge) showJamesView();
@@ -2713,6 +2738,8 @@ function hideAllViews() {
   document.getElementById('thanksView').style.display = 'none';
   document.getElementById('gospelsView').style.display = 'none';
   document.getElementById('abcView').style.display = 'none';
+  var archV = document.getElementById('archiveView');
+  if (archV) archV.style.display = 'none';
   document.getElementById('groupSection').style.display = 'none';
   document.getElementById('noGroupSection').style.display = 'none';
   var grpStrip = document.getElementById('grpStrip');
@@ -2729,7 +2756,7 @@ function showHomeScreen() {
 function showJulyView() {
   hideAllViews();
   document.getElementById('julyView').style.display = 'block';
-  if (userChallenges.length > 1) {
+  if (dashHasHome()) {
     document.getElementById('julyBackNav').style.display = 'block';
   }
   if (!julyLoaded) loadJuly();
@@ -2759,7 +2786,7 @@ function showObdView(ch) {
 function showJamesView() {
   hideAllViews();
   document.getElementById('jamesView').style.display = 'block';
-  if (userChallenges.length > 1) {
+  if (dashHasHome()) {
     document.getElementById('jamesBackNav').style.display = 'block';
   }
   if (!jamesLoaded) loadJames();
@@ -2769,7 +2796,7 @@ function showJamesView() {
 function showBeatitudesView() {
   hideAllViews();
   document.getElementById('beatitudesView').style.display = 'block';
-  if (userChallenges.length > 1) {
+  if (dashHasHome()) {
     document.getElementById('beatBackNav').style.display = 'block';
   }
   if (!beatLoaded) loadBeatitudes();
@@ -2779,7 +2806,7 @@ function showBeatitudesView() {
 function showBeginningsView() {
   hideAllViews();
   document.getElementById('beginningsView').style.display = 'block';
-  if (userChallenges.length > 1) {
+  if (dashHasHome()) {
     document.getElementById('bgBackNav').style.display = 'block';
   }
   if (!bgLoaded) loadBeginnings();
@@ -2851,9 +2878,20 @@ function bgRunPreview(params) {
     'He makes a garden before He makes a rule.',
     'He comes looking even after we hide.',
     'He warns Cain before Cain does it.',
-    'He grieves. I did not expect that.'];
-  for (var i = 1; i < day && i <= 5; i++) {
-    bgEntries[i] = { day: i, read_confirmed: 1, god_speaking: sample[i - 1] };
+    'He grieves. I did not expect that.',
+    'He shuts the door Himself.',
+    'He remembers Noah. He doesn\u2019t forget people in the flood.',
+    '',
+    'He calls a man with no map.',
+    'He counts the stars with Abraham.',
+    '',
+    'He hears the girl nobody was listening to.',
+    '',
+    'He keeps a promise that looked too late.'];
+  // Sample lines so the timeline has something to show when a scene is
+  // tapped. A few days are left blank on purpose, to show "Write one".
+  for (var i = 1; i < day && i <= sample.length; i++) {
+    if (sample[i - 1]) bgEntries[i] = { day: i, read_confirmed: 1, god_speaking: sample[i - 1] };
   }
   document.getElementById('bgActiveChallenge').style.display = 'block';
   // The registry carries the timeline markers, and preview skips the bootstrap
@@ -2871,7 +2909,7 @@ function bgRunPreview(params) {
 function showProverbsView() {
   hideAllViews();
   document.getElementById('proverbsView').style.display = 'block';
-  if (userChallenges.length > 1) {
+  if (dashHasHome()) {
     document.getElementById('provBackNav').style.display = 'block';
   }
   if (!provLoaded) loadProverbs();
@@ -2881,7 +2919,7 @@ function showProverbsView() {
 function showThanksView() {
   hideAllViews();
   document.getElementById('thanksView').style.display = 'block';
-  if (userChallenges.length > 1) document.getElementById('tkBackNav').style.display = 'block';
+  if (dashHasHome()) document.getElementById('tkBackNav').style.display = 'block';
   if (!tkLoaded) tkLoad();
   window.scrollTo(0, 0);
 }
@@ -2889,7 +2927,7 @@ function showThanksView() {
 function showGospelsView() {
   hideAllViews();
   document.getElementById('gospelsView').style.display = 'block';
-  if (userChallenges.length > 1) document.getElementById('gsBackNav').style.display = 'block';
+  if (dashHasHome()) document.getElementById('gsBackNav').style.display = 'block';
   if (!gsLoaded) gsLoad();
   window.scrollTo(0, 0);
 }
@@ -2897,7 +2935,7 @@ function showGospelsView() {
 function showAbcView() {
   hideAllViews();
   document.getElementById('abcView').style.display = 'block';
-  if (userChallenges.length > 1) document.getElementById('abcBackNav').style.display = 'block';
+  if (dashHasHome()) document.getElementById('abcBackNav').style.display = 'block';
   if (!abcLoaded) abcLoad();
   window.scrollTo(0, 0);
 }
@@ -2997,7 +3035,7 @@ function renderNextChallengeCard() {
     .then(function(d) {
       var n = d && d.next;
       if (!n || !n.id || !n.signupPage) return;
-      var joined = (userChallenges || []).some(function(c) { return c.challenge === n.id; });
+      var joined = (userChallenges || []).concat(archivedChallenges || []).some(function(c) { return c.challenge === n.id; });
       if (joined) return;
       if (inLastWeek.every(function(c) { return c.challenge === n.id; })) return;
       try { if (localStorage.getItem('next_ch_dismissed_' + n.id)) return; } catch (e) {}
@@ -3031,6 +3069,7 @@ function formatStartDate(iso) {
 var CHALLENGE_REGISTRY = null;
 var tlExpanded = false;
 var tlLast = null;
+var tlTrail = null;
 var BG_CHALLENGE = 'beginnings-genesis';
 var BG_START = '2027-01-01';
 var BG_TOTAL = 31;
@@ -3227,10 +3266,14 @@ function renderHomeScreen() {
     html += '</div></div>';
   }
 
+  html += archivedSectionHtml();
+
   // ── Other plans you can join ──────────────────────────────────────────────
   // Built from the registry, so a new challenge shows up here on its own.
   var active = {};
   goingOn.forEach(function(c) { active[c.challenge] = true; });
+  // An archived challenge is still theirs, so it is not offered to join again.
+  archivedChallenges.forEach(function(c) { active[c.challenge] = true; });
   var doneIds = {};
   finished.forEach(function(c) { doneIds[c.challenge] = true; });
 
@@ -3686,7 +3729,7 @@ function joinJames(btn) {
       var msg = document.getElementById('joinJamesMsg');
       if (msg) msg.textContent = 'Welcome email on the way. See you August 1.';
       var bn = document.getElementById('julyBackNav');
-      if (bn && userChallenges.length > 1) bn.style.display = 'block';
+      if (bn && dashHasHome()) bn.style.display = 'block';
       if (document.getElementById('homeScreen').style.display === 'block') renderHomeScreen();
     } else {
       if (btn) { btn.disabled = false; btn.textContent = 'Count Me In'; }
@@ -7195,6 +7238,336 @@ function copyAbcInvite() {
 
 
 
+
+// ─── Archive a challenge, and start it again later (December 13, 2026) ─────
+// Heather: "If I want to archive a challenge I didn't finish I should be able
+// to." Archiving keeps every check-in and note where it is and stops that
+// challenge's emails. From the archive screen the reader can pick up on the
+// day after the last one they checked off, or start fresh on Day 1, either way
+// from a date they choose. Starting fresh keeps the old round here as a past
+// attempt. The server side is functions/api/challenge-archive.js.
+
+var archiveDataPromise = null;
+
+function dashHasHome() {
+  return (userChallenges || []).length > 1 ||
+    (archivedChallenges || []).length > 0 ||
+    allPastAttempts().length > 0;
+}
+
+function findArchived(id) {
+  for (var i = 0; i < (archivedChallenges || []).length; i++) {
+    if (archivedChallenges[i].challenge === id) return archivedChallenges[i];
+  }
+  return null;
+}
+
+// Earlier rounds that were set aside and then started fresh, across every
+// challenge, newest first.
+function allPastAttempts() {
+  var out = [];
+  (userChallenges || []).concat(archivedChallenges || []).forEach(function(c) {
+    (c.past_attempts || []).forEach(function(a) {
+      out.push({ c: c, a: a });
+    });
+  });
+  out.sort(function(x, y) { return (y.a.id || 0) - (x.a.id || 0); });
+  return out;
+}
+
+function findAttempt(id) {
+  var list = allPastAttempts();
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].a.id) === String(id)) return list[i];
+  }
+  return null;
+}
+
+function easternIsoPlus(days) {
+  var t = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) + 'T12:00:00');
+  t.setDate(t.getDate() + (days || 0));
+  var m = String(t.getMonth() + 1), d = String(t.getDate());
+  return t.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (d.length < 2 ? '0' + d : d);
+}
+
+// How far they got, in words: "Day 9 of 31", or verses for ABC.
+function archiveProgressText(c, a) {
+  var meta = challengeMeta({ challenge: c.challenge, track: a.track || c.track });
+  var total = a.total || meta.total;
+  if (c.challenge === 'abc-memory-2027') {
+    return (a.days_done || 0) + ' of ' + (meta.completionTotal || 21) + ' verses learned';
+  }
+  if (!a.last_day) return 'Not started yet';
+  return 'Day ' + a.last_day + ' of ' + total;
+}
+
+function archivePct(c, a) {
+  var meta = challengeMeta({ challenge: c.challenge, track: a.track || c.track });
+  if (c.challenge === 'abc-memory-2027') return Math.round(100 * (a.days_done || 0) / (meta.completionTotal || 21));
+  var total = a.total || meta.total || 31;
+  return Math.min(100, Math.round(100 * (a.last_day || 0) / total));
+}
+
+// The day a pick-up begins on. Must match the server in challenge-archive.js.
+function archiveResumeDay(c, a) {
+  var meta = challengeMeta({ challenge: c.challenge, track: a.track || c.track });
+  var total = a.total || meta.total || 31;
+  var day = c.challenge === 'abc-memory-2027' ? Math.max(1, a.day_reached || 1) : (a.last_day || 0) + 1;
+  if (day > total) day = total;
+  if (day < 1) day = 1;
+  if (String(a.track || c.track || '').slice(-3) === '-90') day = Math.floor((day - 1) / 7) * 7 + 1;
+  return day;
+}
+
+function archivedSectionHtml() {
+  var pending = [], archived = [];
+  (archivedChallenges || []).forEach(function(c) {
+    (c.archived && c.archived.pending ? pending : archived).push(c);
+  });
+  var attempts = allPastAttempts();
+  var html = '';
+
+  function card(hash, name, status, detail, pct) {
+    return '<div class="ch-card ch-card-archived" onclick="window.location.hash = \'' + hash + '\'">' +
+      '<div class="ch-card-body">' +
+        '<div class="ch-card-name">' + name + '</div>' +
+        '<div class="ch-card-sub">' + detail + '</div>' +
+        '<div class="ch-card-status">' + status + '</div>' +
+        (pct > 0 ? '<div class="ch-card-progress"><div class="ch-card-progress-fill" style="width:' + pct + '%"></div></div>' : '') +
+      '</div>' +
+      '<div class="ch-card-arrow">&#8250;</div>' +
+      '</div>';
+  }
+
+  if (pending.length) {
+    html += '<div class="home-section-label">Starting again soon</div>';
+    pending.forEach(function(c) {
+      var a = c.archived, meta = challengeMeta(c);
+      html += card(c.challenge, meta.name,
+        'Picks up on Day ' + (a.resume_day || 1) + ', ' + formatStartDate(a.resume_on),
+        meta.sub, archivePct(c, a));
+    });
+  }
+
+  if (archived.length || attempts.length) {
+    html += '<div class="home-section-label">Archived</div>';
+    archived.forEach(function(c) {
+      var a = c.archived, meta = challengeMeta(c);
+      html += card(c.challenge, meta.name,
+        archiveProgressText(c, a) + ' &bull; archived ' + formatStartDate(a.archived_on),
+        meta.sub, archivePct(c, a));
+    });
+    attempts.forEach(function(x) {
+      var meta = challengeMeta({ challenge: x.c.challenge, track: x.a.track || x.c.track });
+      html += card('attempt-' + x.a.id, meta.name,
+        'Past attempt &bull; ' + archiveProgressText(x.c, x.a),
+        (x.a.start_date ? 'Started ' + formatStartDate(x.a.start_date) + ', ' : '') + 'set aside ' + formatStartDate(x.a.archived_on),
+        archivePct(x.c, x.a));
+    });
+  }
+  return html;
+}
+
+function loadArchiveData() {
+  if (!archiveDataPromise) {
+    archiveDataPromise = fetch('/api/challenge-archive?email=' + encodeURIComponent(userEmail) + '&token=' + encodeURIComponent(userToken))
+      .then(function(r) { return r.json(); })
+      .then(function(d) { return (d && d.archives) || []; })
+      .catch(function() { archiveDataPromise = null; return null; });
+  }
+  return archiveDataPromise;
+}
+
+function showArchiveView(challengeId, attemptId) {
+  hideAllViews();
+  document.getElementById('archiveView').style.display = 'block';
+  renderArchiveView(challengeId, attemptId);
+  window.scrollTo(0, 0);
+}
+
+function renderArchiveView(challengeId, attemptId) {
+  var body = document.getElementById('archiveBody');
+  var c, a, isAttempt = !!attemptId;
+  if (isAttempt) {
+    var x = findAttempt(attemptId);
+    if (!x) { goHome(); return; }
+    c = x.c; a = x.a;
+  } else {
+    c = findArchived(challengeId);
+    if (!c) { goHome(); return; }
+    a = c.archived;
+  }
+  var meta = challengeMeta({ challenge: c.challenge, track: a.track || c.track });
+  var html = '<h1>' + meta.name + '</h1><p class="arch-sub">' + meta.sub + '</p>';
+
+  var status;
+  if (isAttempt) {
+    status = 'A past attempt. You set it aside on <strong>' + formatStartDate(a.archived_on) + '</strong> at <strong>' + archiveProgressText(c, a) + '</strong>' +
+      (a.days_done && c.challenge !== 'abc-memory-2027' ? ', with ' + a.days_done + ' day' + (a.days_done === 1 ? '' : 's') + ' checked off' : '') +
+      ', and started it fresh after that. What you wrote that time is below.';
+  } else if (a.pending) {
+    status = 'You are set to pick this back up on <strong>Day ' + (a.resume_day || 1) + '</strong> on <strong>' + formatStartDate(a.resume_on) + '</strong>. Your daily emails start again that morning. You can change the date below.';
+  } else {
+    status = 'Archived on <strong>' + formatStartDate(a.archived_on) + '</strong>. You got to <strong>' + archiveProgressText(c, a) + '</strong>' +
+      (a.days_done && c.challenge !== 'abc-memory-2027' && a.days_done !== a.last_day ? ', with ' + a.days_done + ' day' + (a.days_done === 1 ? '' : 's') + ' checked off' : '') +
+      '. Everything you checked off and wrote is saved, and the daily emails for it are off.';
+  }
+  html += '<div class="arch-status">' + status +
+    (archivePct(c, a) > 0 ? '<div class="arch-bar"><div style="width:' + archivePct(c, a) + '%"></div></div>' : '') + '</div>';
+
+  if (!isAttempt) {
+    var resumeDay = archiveResumeDay(c, a);
+    var is90 = String(a.track || c.track || '').slice(-3) === '-90';
+    var defaultDate = a.pending ? a.resume_on : easternIsoPlus(1);
+    html += '<div class="arch-card"><h2>' + (a.pending ? 'Change how you start again' : 'Start it again') + '</h2>' +
+      '<label class="arch-choice"><input type="radio" name="archMode" value="pickup" checked>' +
+        '<div><strong>Pick up where I left off</strong>' +
+        '<span>Begin on Day ' + resumeDay + ' on the date you choose. Everything you checked off and wrote stays with it.' +
+        (is90 ? ' The 3-month plans go a week at a time, so you begin at the start of that week.' : '') + '</span></div></label>' +
+      '<label class="arch-choice"><input type="radio" name="archMode" value="fresh">' +
+        '<div><strong>Start fresh on Day 1</strong>' +
+        '<span>Begin again from the start. This round, with your notes, stays here in Archived as a past attempt. Nothing is erased.</span></div></label>' +
+      '<div class="arch-date-row"><label for="archDate">Start date</label>' +
+        '<input type="date" id="archDate" value="' + defaultDate + '" min="' + easternIsoPlus(0) + '"></div>' +
+      '<button class="arch-go" id="archGo" onclick="archiveStartAgain(\'' + c.challenge + '\')">Start again</button>' +
+      '<p class="arch-note">Your ' + (is90 ? 'weekly' : 'daily') + ' emails for this challenge start again on that date.</p>' +
+      '</div>';
+  }
+
+  html += '<div class="arch-card"><h2>What you wrote</h2><div id="archNotes"><p class="arch-note">Loading your notes...</p></div></div>';
+  body.innerHTML = html;
+
+  loadArchiveData().then(function(list) {
+    var box = document.getElementById('archNotes');
+    if (!box) return;
+    if (!list) { box.innerHTML = '<p class="arch-note">Could not load your notes just now. Please refresh to try again.</p>'; return; }
+    var row = null;
+    for (var i = 0; i < list.length; i++) {
+      if (isAttempt ? String(list[i].id) === String(a.id) : (list[i].challenge === c.challenge && list[i].state !== 'past')) { row = list[i]; break; }
+    }
+    var notes = (row && row.notes) || [];
+    if (!notes.length) { box.innerHTML = '<p class="arch-note">No notes were written in this one.</p>'; return; }
+    box.innerHTML = notes.map(function(n) { return archiveNoteHtml(c.challenge, n); }).join('');
+  });
+}
+
+// One day's notes. When a day has only one thing written it shows on its own;
+// James and 1 Peter fill several boxes a day, so those get their labels.
+function archiveNoteHtml(challengeId, n) {
+  var labels = {
+    stood_out: 'What stood out',
+    god_speaking: challengeId === 'beginnings-genesis' ? 'Who God is' : 'What God is saying',
+    prayer: 'Prayer',
+    yesterday_reflection: 'Looking back'
+  };
+  var parts = [];
+  ['stood_out', 'god_speaking', 'prayer', 'yesterday_reflection'].forEach(function(k) {
+    var v = n[k] ? String(n[k]).trim() : '';
+    if (v) parts.push({ label: labels[k], text: v });
+  });
+  var html = '<div class="arch-entry"><div class="arch-entry-day">Day ' + n.day + '</div>';
+  parts.forEach(function(p) {
+    if (parts.length > 1) html += '<div class="arch-entry-label">' + p.label + '</div>';
+    html += '<p>' + escapeHtml(p.text) + '</p>';
+  });
+  return html + '</div>';
+}
+
+function archiveStartAgain(challengeId) {
+  if (!userEmail || !userToken) { alert('Open your dashboard from your email link first.'); return; }
+  var c = findArchived(challengeId);
+  if (!c) return;
+  var modeEl = document.querySelector('input[name="archMode"]:checked');
+  var mode = modeEl ? modeEl.value : 'pickup';
+  var date = (document.getElementById('archDate') || {}).value || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { alert('Pick the date you want to start.'); return; }
+  if (date < easternIsoPlus(0)) { alert('Pick today or a later date.'); return; }
+  var meta = challengeMeta(c);
+  var msg = mode === 'fresh'
+    ? 'Start ' + meta.name + ' fresh on Day 1 on ' + formatStartDate(date) + '? This round and your notes stay in Archived as a past attempt.'
+    : 'Pick ' + meta.name + ' back up on Day ' + archiveResumeDay(c, c.archived) + ' on ' + formatStartDate(date) + '?';
+  if (!window.confirm(msg)) return;
+  var btn = document.getElementById('archGo');
+  if (btn) { btn.disabled = true; btn.textContent = 'Starting...'; }
+  fetch('/api/challenge-archive', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: userEmail, token: userToken, challenge: challengeId, action: mode, start_date: date })
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d && d.success) {
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#' + challengeId);
+        location.reload();
+      } else {
+        alert((d && d.error) || 'Could not start it again. Please try again.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Start again'; }
+      }
+    })
+    .catch(function() {
+      alert('Could not start it again. Please try again.');
+      if (btn) { btn.disabled = false; btn.textContent = 'Start again'; }
+    });
+}
+
+function archiveChallenge(challengeId) {
+  if (!userEmail || !userToken) { alert('Open your dashboard from your email link first.'); return; }
+  var c = null;
+  (userChallenges || []).forEach(function(x) { if (x.challenge === challengeId) c = x; });
+  var name = c ? challengeMeta(c).name : 'this challenge';
+  if (!window.confirm('Archive ' + name + '? Everything you checked off and wrote stays saved, and the daily emails for it stop. You can start it again any time from the Archived section on your dashboard.')) return;
+  fetch('/api/challenge-archive', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: userEmail, token: userToken, challenge: challengeId, action: 'archive' })
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d && d.success) {
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#' + challengeId);
+        location.reload();
+      } else {
+        alert((d && d.error) || 'Could not archive it. Please try again.');
+      }
+    })
+    .catch(function() { alert('Could not archive it. Please try again.'); });
+}
+
+// The "Archive this challenge" line at the bottom of whichever challenge is
+// on screen. Added in code so every view gets it, including ones added later.
+function renderArchiveFoot() {
+  if (!userEmail || !userToken) return; // previews have no reader to archive
+  var views = {
+    julyView: 'july-2026',
+    jamesView: (typeof JAMES_CHALLENGE !== 'undefined' ? JAMES_CHALLENGE : 'august-james-2026'),
+    beatitudesView: 'september-beatitudes-2026',
+    proverbsView: 'october-proverbs-2026',
+    beginningsView: 'beginnings-genesis',
+    thanksView: 'november-thanks-2026',
+    gospelsView: 'december-gospels-2026',
+    abcView: 'abc-memory-2027'
+  };
+  Object.keys(views).forEach(function(viewId) {
+    var el = document.getElementById(viewId);
+    if (!el) return;
+    var foot = document.getElementById('archFoot_' + viewId);
+    var id = views[viewId];
+    var joined = (userChallenges || []).some(function(c) { return c.challenge === id; });
+    if (el.style.display === 'none' || !joined) {
+      if (foot) foot.style.display = 'none';
+      return;
+    }
+    if (!foot) {
+      foot = document.createElement('div');
+      foot.id = 'archFoot_' + viewId;
+      foot.className = 'archive-foot';
+      el.appendChild(foot);
+    }
+    foot.style.display = 'block';
+    foot.innerHTML = '<div class="wrap"><button type="button" onclick="archiveChallenge(\'' + id + '\')">Archive this challenge</button>' +
+      '<p>Set it aside for now. Everything you checked off and wrote is kept, and the daily emails stop. You can pick it back up or start fresh on a date you choose.</p></div>';
+  });
+}
 </script>
 <script src="/js/tracker.js?v=2" async></script>
 <script src="/js/xmas-2026.js?v=1" defer></script><!-- XMAS-2026 -->

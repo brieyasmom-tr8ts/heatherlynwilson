@@ -239,6 +239,18 @@ export async function onRequestPost(context) {
     ).bind(name, email, track, prayer, challenge, personalStartDate, source || "", region || "", utmSource, utmMedium, utmCampaign, utmContent, utmTerm, utmFirstSource, utmFirstMedium, utmFirstCampaign, utmFirstContent, utmFirstTerm, utmLandingPage, utmLastLandingPage, utmReferrer, existingSubscriber ? 0 : 1).run();
   }
 
+  // A brand-new signup, or an update that sets a new start date, means they
+  // are doing this challenge now, so an old archive must not keep its emails
+  // switched off (see challenge-archive.js).
+  const restartedWithDate = !!(existing && body.start_date && /^\d{4}-\d{2}-\d{2}$/.test(body.start_date));
+  if (!existing || restartedWithDate) {
+    try {
+      await context.env.DB.prepare(
+        "UPDATE challenge_archives SET state = ?, restarted_at = datetime('now'), resume_day = 1 WHERE email = ? AND challenge = ? AND (state = 'archived' OR (state = 'resumed' AND resume_day > 1))"
+      ).bind(existing ? "resumed" : "left", email, challenge).run();
+    } catch (e) {}
+  }
+
   // Blog emails are a separate consent from challenge emails. Only join the
   // subscriber list when the signup form's checkbox was actually ticked.
   // (Before August 2026 every challenge signup was silently subscribed.)
@@ -364,14 +376,12 @@ export async function onRequestPost(context) {
     if (challenge === "august-james-2026") {
       // August James challenge
       const jamesDashUrl = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#august-james-2026`;
-      const dayNum = getChallengeDayFor("2026-08-01");
-      if (dayNum === 0) {
-        subject = "You're in! One Book Deep starts August 1st.";
-        htmlContent = buildJamesWelcomeEmail(name, jamesDashUrl, unsubUrl, groupInviteUrl);
-      } else {
-        subject = "You're in! One Book Deep is underway.";
-        htmlContent = buildJamesCatchupEmail(name, jamesDashUrl, unsubUrl, dayNum, groupInviteUrl);
-      }
+      // Each reader has their own start date now. Before December 15, 2026 this
+      // counted days from August 1, so later signups were told the group was
+      // 31 days in and to start today, whatever date they had picked.
+      const jStart = personalStartDate || "2026-08-01";
+      subject = "You're in! One Book Deep starts " + formatDateShort(jStart) + ".";
+      htmlContent = buildJamesWelcomeEmail(name, jamesDashUrl, unsubUrl, groupInviteUrl, jStart);
     } else if (challenge === "october-proverbs-2026") {
       const provDashUrl = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#october-proverbs-2026`;
       const dayNum = getChallengeDayFor(personalStartDate || "2026-10-01");
@@ -417,11 +427,10 @@ export async function onRequestPost(context) {
     } else if (challenge === "september-beatitudes-2026") {
       // September Beatitudes memory challenge
       const beatDashUrl = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#september-beatitudes-2026`;
-      const dayNum = getChallengeDayFor("2026-09-01");
-      subject = dayNum === 0
-        ? "You're in! Hide It In Your Heart starts September 1st."
-        : "You're in! The Beatitudes challenge is underway.";
-      htmlContent = buildBeatitudesWelcomeEmail(name, beatDashUrl, unsubUrl, track, groupInviteUrl);
+      // Uses the reader's own start date (before December 15, 2026 it always said September 1).
+      const btStart = personalStartDate || "2026-09-01";
+      subject = "You're in! Hide It In Your Heart starts " + formatDateShort(btStart) + ".";
+      htmlContent = buildBeatitudesWelcomeEmail(name, beatDashUrl, unsubUrl, track, groupInviteUrl, btStart);
     } else if (challenge === "obd-first-peter") {
       const pDash = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#obd-first-peter`;
       const pStart = personalStartDate || "2027-02-01";
@@ -436,6 +445,23 @@ export async function onRequestPost(context) {
         ],
         inviteFallback: "heatherlynwilson.com/challenge-first-peter",
         footerName: "One Book Deep at heatherlynwilson.com"
+      });
+    } else if (challenge === "beginnings-genesis") {
+      // Beginnings had no welcome of its own and fell through to the July
+      // Bible in 31 Days email (found December 15, 2026, from a reader's reply).
+      const bDash = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#beginnings-genesis`;
+      const bStart = personalStartDate || "2027-01-01";
+      subject = "You are in! Beginnings starts " + formatDateShort(bStart) + ".";
+      htmlContent = buildSimpleWelcomeEmail(name, bDash, unsubUrl, groupInviteUrl, {
+        badge: "BEGINNINGS",
+        heading: `You are in, ${name || "friend"}!`,
+        lines: [
+          `Starting ${formatDateShort(bStart)}, you'll get one email from me each morning with that day's chapters of Genesis and a short note.`,
+          "All of Genesis in a month, from the first light to a coffin in Egypt. One or two chapters a morning, about fifteen minutes.",
+          "Each day there's one question: what did this show you about God? You write one line about it on your dashboard. By the end you'll have thirty, and a timeline of the whole story."
+        ],
+        inviteFallback: "heatherlynwilson.com/challenge-beginnings",
+        footerName: "Beginnings at heatherlynwilson.com"
       });
     } else if (challenge === "abc-memory-2027") {
       const abcDash = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#abc-memory-2027`;
@@ -545,6 +571,19 @@ async function sendFirstDayEmail(db, origin, apiKey, challenge, track, name, ema
     plan = track === "luke" ? "luke" : "gospels";
     contentUrl = origin + "/challenge/emails-" + plan + ".json"; hash = "#december-gospels-2026"; total = 31;
     footer = "the God With Us challenge"; invite = "heatherlynwilson.com/challenge-gospels";
+  } else if (challenge === "obd-first-peter") {
+    plan = "first-peter";
+    contentUrl = origin + "/challenge/emails-first-peter.json"; hash = "#obd-first-peter"; total = 28;
+    footer = "the One Book Deep challenge"; invite = "heatherlynwilson.com/challenge-first-peter";
+  } else if (challenge === "abc-memory-2027") {
+    // ABC's letter emails are built by the daily worker in their own layout.
+    // Send nothing here rather than the Bible in 31 Days Day 1, which is what
+    // this fell through to before December 15, 2026.
+    return;
+  } else if (challenge === "beginnings-genesis") {
+    plan = "beginnings";
+    contentUrl = origin + "/challenge/emails-beginnings.json"; hash = "#beginnings-genesis"; total = 31;
+    footer = "the Beginnings challenge"; invite = "heatherlynwilson.com/challenge-beginnings";
   } else {
     plan = ["new-testament", "chronological", "bible-90", "chrono-90", "ot-90", "nt-90"].includes(track) ? track : "full-bible";
     contentUrl = origin + "/challenge/emails-" + plan + ".json";
@@ -686,7 +725,8 @@ function getChallengeDayFor(startDate) {
   return Math.min(31, Math.floor(diffMs / 86400000) + 1);
 }
 
-function buildJamesWelcomeEmail(name, dashboardUrl, unsubUrl, groupInviteUrl) {
+function buildJamesWelcomeEmail(name, dashboardUrl, unsubUrl, groupInviteUrl, startDate) {
+  const startLong = formatDateShort(startDate || "2026-08-01");
   const greeting = name || "friend";
   return `<!DOCTYPE html><html>
 <head><meta charset="UTF-8"></head>
@@ -711,13 +751,13 @@ function buildJamesWelcomeEmail(name, dashboardUrl, unsubUrl, groupInviteUrl) {
 <p style="margin:0 0 6px;font-size:12px;color:#b85638;font-family:-apple-system,sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;">THE CHALLENGE</p>
 <p style="margin:0 0 16px;font-size:18px;color:#1f2937;font-family:Georgia,serif;font-weight:600;">One Book Deep: 31 Days in James + Prayer</p>
 <p style="margin:0 0 6px;font-size:12px;color:#b85638;font-family:-apple-system,sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;">STARTS</p>
-<p style="margin:0;font-size:18px;color:#1f2937;font-family:Georgia,serif;font-weight:600;">August 1, 2026</p>
+<p style="margin:0;font-size:18px;color:#1f2937;font-family:Georgia,serif;font-weight:600;">${startLong}</p>
 </td></tr>
 </table>
 </td></tr>
 
 <tr><td style="padding:0 32px 28px;">
-<p style="margin:0 0 16px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">Starting August 1st, you will get an email from me every morning at 6am Eastern with:</p>
+<p style="margin:0 0 16px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">Starting ${startLong}, you will get an email from me every morning at 6am Eastern with:</p>
 <p style="margin:0 0 8px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">&#8226; A prayer focus for the day tied to James</p>
 <p style="margin:0 0 8px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">&#8226; A short encouragement from me</p>
 <p style="margin:0 0 8px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">&#8226; A journal on your dashboard to write what stood out, what God is saying, and your prayer</p>
@@ -736,7 +776,7 @@ function buildJamesWelcomeEmail(name, dashboardUrl, unsubUrl, groupInviteUrl) {
 </td></tr>
 
 <tr><td style="padding:0 32px 28px;">
-<p style="margin:0;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">See you August 1st.</p>
+<p style="margin:0;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">See you ${startLong}.</p>
 <p style="margin:12px 0 0;font-size:18px;color:#1f2937;font-style:italic;font-family:Georgia,serif;">Heather</p>
 </td></tr>
 
@@ -851,7 +891,7 @@ ${tomorrowNote}
 
 <tr><td style="padding:12px 32px 24px;">
 <p style="margin:0;font-size:12px;color:#6b7280;font-family:-apple-system,sans-serif;line-height:1.5;">
-You are receiving this because you signed up for the July Bible Challenge at heatherlynwilson.com. You will also get my blog posts a few mornings a week; you can keep the challenge emails and skip the blog any time.${unsubUrl ? `<br><a href="${unsubUrl}" style="color:#6b7280;">Choose which emails you get</a>` : ""}
+You are receiving this because you signed up for the Bible Challenge at heatherlynwilson.com. You will also get my blog posts a few mornings a week; you can keep the challenge emails and skip the blog any time.${unsubUrl ? `<br><a href="${unsubUrl}" style="color:#6b7280;">Choose which emails you get</a>` : ""}
 </p>
 </td></tr>
 
@@ -1014,7 +1054,8 @@ function formatDateShort(isoDate) {
   return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
 
-function buildBeatitudesWelcomeEmail(name, dashboardUrl, unsubUrl, translation, groupInviteUrl) {
+function buildBeatitudesWelcomeEmail(name, dashboardUrl, unsubUrl, translation, groupInviteUrl, startDate) {
+  const startLong = formatDateShort(startDate || "2026-09-01");
   const greeting = name || "friend";
   const transLabel = (translation || "niv").toUpperCase();
   return `<!DOCTYPE html><html>
@@ -1040,7 +1081,7 @@ function buildBeatitudesWelcomeEmail(name, dashboardUrl, unsubUrl, translation, 
 <p style="margin:0 0 6px;font-size:12px;color:#b85638;font-family:-apple-system,sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;">THE CHALLENGE</p>
 <p style="margin:0 0 16px;font-size:18px;color:#1f2937;font-family:Georgia,serif;font-weight:600;">Hide It In Your Heart: Memorize the Beatitudes</p>
 <p style="margin:0 0 6px;font-size:12px;color:#b85638;font-family:-apple-system,sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;">STARTS</p>
-<p style="margin:0 0 16px;font-size:18px;color:#1f2937;font-family:Georgia,serif;font-weight:600;">September 1, 2026</p>
+<p style="margin:0 0 16px;font-size:18px;color:#1f2937;font-family:Georgia,serif;font-weight:600;">${startLong}</p>
 <p style="margin:0 0 6px;font-size:12px;color:#b85638;font-family:-apple-system,sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;">YOUR TRANSLATION</p>
 <p style="margin:0;font-size:18px;color:#1f2937;font-family:Georgia,serif;font-weight:600;">${transLabel}</p>
 </td></tr>
@@ -1048,7 +1089,7 @@ function buildBeatitudesWelcomeEmail(name, dashboardUrl, unsubUrl, translation, 
 </td></tr>
 
 <tr><td style="padding:0 32px 28px;">
-<p style="margin:0 0 16px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">Starting September 1st, you will get an email from me every morning with:</p>
+<p style="margin:0 0 16px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">Starting ${startLong}, you will get an email from me every morning with:</p>
 <p style="margin:0 0 8px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">&#8226; The line we are learning and what it actually means</p>
 <p style="margin:0 0 8px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">&#8226; A short encouragement from me</p>
 <p style="margin:0 0 8px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">&#8226; A memory game on your dashboard that hides more words each day</p>
@@ -1108,7 +1149,7 @@ function buildWelcomeEmail(name, track, dashboardUrl, unsubUrl, startDate, group
 
 <tr><td style="padding:36px 32px 12px;">
 <h1 style="margin:0 0 16px;font-size:24px;color:#1f2937;font-family:Georgia,serif;line-height:1.3;">You are in, ${greeting}!</h1>
-<p style="margin:0 0 20px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">I am so glad you are joining me this July. Here is what to expect:</p>
+<p style="margin:0 0 20px;font-size:16px;color:#4b5563;line-height:1.7;font-family:-apple-system,sans-serif;">I am so glad you are joining me. Here is what to expect:</p>
 </td></tr>
 
 <tr><td style="padding:0 32px 24px;">
@@ -1152,7 +1193,7 @@ ${cadenceBlock}
 
 <tr><td style="padding:24px 32px 32px;border-top:1px solid #e5e0d5;">
 <p style="margin:0;font-size:12px;color:#6b7280;font-family:-apple-system,sans-serif;line-height:1.5;">
-You are receiving this because you signed up for the July Bible Challenge at heatherlynwilson.com. You will also get my blog posts a few mornings a week; you can keep the challenge emails and skip the blog any time.${unsubUrl ? `<br><a href="${unsubUrl}" style="color:#6b7280;">Choose which emails you get</a>` : ""}
+You are receiving this because you signed up for the Bible Challenge at heatherlynwilson.com. You will also get my blog posts a few mornings a week; you can keep the challenge emails and skip the blog any time.${unsubUrl ? `<br><a href="${unsubUrl}" style="color:#6b7280;">Choose which emails you get</a>` : ""}
 </p>
 </td></tr>
 

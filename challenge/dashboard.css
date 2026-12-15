@@ -1486,6 +1486,11 @@
 .day-dot.completed { background: var(--accent); border-color: var(--accent); color: white; }
 .day-dot.future { opacity: 0.4; cursor: default; }
 .day-dot.viewing { box-shadow: 0 0 0 3px var(--accent); }
+/* Beginnings draws its day dots as buttons, so strip the browser's button look. */
+button.day-dot { padding: 0; font-family: 'Inter', sans-serif; width: 100%; }
+button.day-dot:disabled { cursor: default; }
+#bgGodSave:hover:not(:disabled) { background: var(--accent-deep) !important; }
+#bgGodSave:disabled { opacity: 0.6; cursor: default; }
 .prayer-focus-card { background: var(--bg-warm); border: 1px solid var(--border); border-radius: 8px; padding: 24px; margin-bottom: 24px; }
 .prayer-focus-card h4 { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
 .prayer-focus-card .focus-text { font-family: 'Lora', serif; font-size: 16px; color: var(--ink); line-height: 1.5; margin-bottom: 4px; }
@@ -2071,8 +2076,8 @@
    has: the same 160deg ink-to-slate gradient, the same gold, the same Lora
    heading. The markers light as each reading is finished.
 
-   Fourteen markers is close to two phone screens, so the dashboard shows a
-   compact strip and the full path opens from it. */
+   Since December 11, 2026 it is a winding trail that always shows the whole
+   story, drawn by challenge/js/timeline.js. */
 .tl-card { background: linear-gradient(160deg, #1f2937, #2d3b50); border-radius: 10px; padding: 26px 22px; margin-bottom: 24px; }
 .tl-card h3 { font-family: 'Lora', serif; font-size: 28px; color: #fff; margin: 0 0 8px; text-align: center; }
 .tl-sub { font-size: 13px; color: #c8d0dc; line-height: 1.6; margin: 0 0 18px; font-weight: 300; text-align: center; }
@@ -2092,18 +2097,104 @@
 .tl-key.off { background: transparent; border: 1.5px solid rgba(255,255,255,0.35); }
 .tl-key.now { background: #c8a365; box-shadow: 0 0 0 3px rgba(200,163,101,0.35); }
 
-/* The path itself. The SVG draws the bend; the labels sit over it. */
-.tl-path { position: relative; }
-.tl-path svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.tl-stop { position: relative; display: flex; align-items: center; gap: 12px; min-height: 74px; }
-.tl-stop.right { flex-direction: row-reverse; text-align: right; }
-.tl-dot { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; background: transparent; border: 2px solid rgba(255,255,255,0.28); z-index: 1; }
-.tl-stop.done .tl-dot { background: #c8a365; border-color: #c8a365; }
-.tl-stop.here .tl-dot { background: #c8a365; border-color: #c8a365; box-shadow: 0 0 0 5px rgba(200,163,101,0.3); animation: adventPulse 2s infinite; }
-.tl-name { font-family: 'Lora', serif; font-size: 18px; font-weight: 600; color: rgba(255,255,255,0.4); margin: 0; line-height: 1.3; }
-.tl-stop.done .tl-name, .tl-stop.here .tl-name { color: #fff; }
+/* The trail (December 11, 2026). timeline.js places every scene and draws the
+   path through them, so the positions here are only the starting points. */
+.tl-path { position: relative; margin: 0 -4px; }
+.tl-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.tl-road { fill: none; stroke: rgba(255,255,255,0.22); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.5 9; }
+.tl-glow { fill: none; stroke: rgba(227,192,136,0.1); stroke-width: 9; stroke-linecap: round; }
+.tl-walked { fill: none; stroke: #e3c088; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.5 9; }
+.tl-foot { fill: #e3c088; opacity: 0; transition: opacity .5s ease; }
+.tl-foot.on { opacity: .5; }
+
+.tl-stop { position: absolute; left: 0; right: 0; height: 52px; }
+.tl-medal { position: absolute; top: 0; width: 52px; height: 52px; border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; z-index: 2;
+  background: #253246; border: 1.5px dashed rgba(255,255,255,0.28);
+  transition: background .6s ease, border-color .6s ease, box-shadow .6s ease, transform .6s cubic-bezier(.3,1.6,.5,1); }
+.tl-medal svg { width: 26px; height: 26px; fill: none; stroke: rgba(255,255,255,0.3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s ease; }
+.tl-stop.lit .tl-medal { background: radial-gradient(circle at 35% 30%, #f1d9a8, #c8a365 70%); border: 1.5px solid #e3c088;
+  box-shadow: 0 0 18px rgba(227,192,136,0.35); transform: scale(1.06); }
+.tl-stop.lit .tl-medal svg { stroke: #3b2a12; }
+.tl-stop.here.lit .tl-medal { animation: tlHere 2.4s ease-in-out infinite; }
+@keyframes tlHere { 0%, 100% { box-shadow: 0 0 0 0 rgba(227,192,136,0.55), 0 0 18px rgba(227,192,136,0.4); }
+  60% { box-shadow: 0 0 0 12px rgba(227,192,136,0), 0 0 26px rgba(227,192,136,0.55); } }
+
+.tl-label { position: absolute; top: 0; height: 52px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+.tl-name { font-family: 'Lora', serif; font-size: 17px; font-weight: 600; color: rgba(255,255,255,0.38); margin: 0; line-height: 1.25; transition: color .6s ease; }
+.tl-stop.lit .tl-name { color: #fff; }
 .tl-when { font-size: 12px; color: #8f9bb0; margin: 2px 0 0; font-weight: 300; }
-.tl-stop.done .tl-when, .tl-stop.here .tl-when { color: #c8d0dc; }
+.tl-stop.lit .tl-when { color: #c8d0dc; }
+.tl-here-tag { align-self: flex-start; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: #1f2937; background: #e3c088; border-radius: 10px; padding: 2px 8px; margin: 0 0 4px; opacity: 0; transition: opacity .6s ease; }
+.tl-label[style*="right"] .tl-here-tag { align-self: flex-end; }
+.tl-stop.lit .tl-here-tag { opacity: 1; }
+
+/* Stars at the night scenes: dim until the scene is reached, then they twinkle. */
+.tl-stars { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.tl-stars i { position: absolute; width: 7px; height: 7px; background: #f6e7c5; opacity: .12;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); transition: opacity .8s ease; }
+.tl-stars i:nth-child(2n) { width: 5px; height: 5px; }
+.tl-stop.lit .tl-stars i { opacity: .9; animation: tlTwinkle 2.6s ease-in-out infinite; }
+.tl-stop.lit .tl-stars i:nth-child(2) { animation-delay: .5s; }
+.tl-stop.lit .tl-stars i:nth-child(3) { animation-delay: 1.1s; }
+.tl-stop.lit .tl-stars i:nth-child(4) { animation-delay: 1.6s; }
+.tl-stop.lit .tl-stars i:nth-child(5) { animation-delay: 2s; }
+@keyframes tlTwinkle { 0%, 100% { opacity: .9; transform: scale(1); } 50% { opacity: .3; transform: scale(.6); } }
+
+/* The walker: where she is on a day between two scenes. */
+/* Stepping stones: one small stop for each day between two scenes. The
+   button is a bigger tap target than the stone drawn inside it. */
+.tl-stone { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: none;
+  background: transparent; display: flex; align-items: center; justify-content: center; z-index: 2; }
+button.tl-stone { cursor: pointer; }
+.tl-stone i { display: block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px solid rgba(255,255,255,0.28); background: #26344a; transition: background .5s ease, border-color .5s ease, box-shadow .5s ease, transform .2s ease; }
+.tl-stone.lit i { background: #e3c088; border-color: #f1d9a8; box-shadow: 0 0 8px rgba(227,192,136,0.55); }
+button.tl-stone:hover i, button.tl-stone:focus-visible i, .tl-stone.open i { transform: scale(1.35); }
+button.tl-stone:focus { outline: none; }
+button.tl-stone:focus-visible i { box-shadow: 0 0 0 3px rgba(227,192,136,0.5); }
+.tl-walker { pointer-events: none; }
+.tl-walker { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; z-index: 3;
+  background: #f1d9a8; box-shadow: 0 0 0 4px rgba(227,192,136,0.35), 0 0 18px rgba(227,192,136,0.7);
+  opacity: 0; transition: opacity .5s ease; }
+.tl-walker.arrived { opacity: 1; animation: tlWalker 2.4s ease-in-out infinite; }
+.tl-walker.off { display: none; }
+.tl-walker span { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+  font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #1f2937; background: #e3c088;
+  border-radius: 10px; padding: 2px 8px; }
+@keyframes tlWalker { 0%, 100% { box-shadow: 0 0 0 4px rgba(227,192,136,0.35), 0 0 18px rgba(227,192,136,0.7); }
+  50% { box-shadow: 0 0 0 10px rgba(227,192,136,0.08), 0 0 26px rgba(227,192,136,0.8); } }
+
+/* Tap a reached scene to read what she wrote about who God is those days. */
+button.tl-medal { padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.tl-medal:focus-visible { outline: 2px solid #f1d9a8; outline-offset: 3px; }
+.tl-stop.lit button.tl-medal:hover { transform: scale(1.12); }
+.tl-stop.open .tl-medal { transform: scale(1.12); box-shadow: 0 0 0 4px rgba(241,217,168,0.45), 0 0 22px rgba(227,192,136,0.6); }
+
+.tl-pop { position: absolute; z-index: 6; box-sizing: border-box; background: #faf6ef; color: #1f2937; border-radius: 12px;
+  padding: 18px 20px 6px; box-shadow: 0 14px 40px rgba(0,0,0,0.45); opacity: 0; transform: translateY(-6px);
+  transition: opacity .25s ease, transform .25s ease; }
+.tl-pop.above { transform: translateY(6px); }
+.tl-pop.show { opacity: 1; transform: none; }
+.tl-pop-caret { position: absolute; top: -8px; width: 16px; height: 16px; background: #faf6ef; transform: rotate(45deg); border-radius: 3px; }
+.tl-pop.above .tl-pop-caret { top: auto; bottom: -8px; }
+.tl-pop-x { position: absolute; top: 6px; right: 8px; width: 36px; height: 36px; border: 0; background: transparent;
+  font-size: 24px; line-height: 1; color: #6b7280; cursor: pointer; border-radius: 50%; }
+.tl-pop-x:hover { background: rgba(0,0,0,0.05); color: #1f2937; }
+.tl-pop-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #b85638; margin: 0 34px 4px 0; }
+.tl-pop-title { font-family: 'Lora', serif; font-size: 20px; font-weight: 600; margin: 0 34px 12px 0; color: #1f2937; }
+.tl-pop-day { border-left: 3px solid #c8a365; padding: 2px 0 2px 12px; margin: 0 0 14px; }
+.tl-pop-when { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #6b7280; margin: 0 0 3px; }
+.tl-pop-line { font-family: 'Lora', Georgia, serif; font-size: 17px; line-height: 1.55; color: #1f2937; margin: 0; }
+.tl-pop-empty { font-size: 14px; color: #6b7280; font-weight: 300; margin: 0; }
+.tl-pop-write { border: 0; background: transparent; padding: 6px 0; font: inherit; font-weight: 600; color: #b85638;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-stop.here.lit .tl-medal, .tl-stop.lit .tl-stars i, .tl-walker.arrived { animation: none; }
+  .tl-pop { transition: none; }
+}
 
 .tl-more { display: block; margin: 16px auto 0; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #c8d0dc; border-radius: 20px; padding: 7px 18px; font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; }
 .tl-more:hover { background: rgba(255,255,255,0.14); color: #fff; }
@@ -2132,3 +2223,37 @@
 .tk-cloud-sub { font-size: 13px; color: var(--ink-quiet); margin: 0 0 14px; line-height: 1.5; }
 .tk-cloud { text-align: center; line-height: 1.3; }
 .tk-cloud-empty { font-size: 14px; color: var(--ink-quiet); margin: 8px 0; }
+
+/* ── Archive a challenge, and start it again (December 13, 2026) ───────── */
+.archive-foot { border-top: 1px solid var(--border); margin-top: 32px; padding: 22px 0 30px; text-align: center; }
+.archive-foot button { background: none; border: none; color: var(--ink-quiet); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
+.archive-foot button:hover { color: var(--accent); }
+.archive-foot p { font-size: 12px; color: var(--ink-quiet); margin: 6px auto 0; max-width: 460px; line-height: 1.5; }
+.archive-wrap { max-width: 720px; padding-top: 28px; padding-bottom: 48px; }
+.archive-wrap h1 { font-family: 'Lora', serif; font-size: 28px; color: var(--ink); margin: 0 0 4px; }
+.archive-wrap .arch-sub { font-size: 14px; color: var(--ink-soft); margin: 0 0 18px; }
+.arch-status { background: var(--bg-warm); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; font-size: 15px; color: var(--ink); line-height: 1.6; margin-bottom: 22px; }
+.arch-status strong { font-weight: 600; }
+.arch-status .arch-bar { height: 4px; background: white; border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.arch-status .arch-bar div { height: 100%; background: var(--accent); }
+.arch-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 22px; }
+.arch-card h2 { font-family: 'Lora', serif; font-size: 19px; margin: 0 0 12px; color: var(--ink); }
+.arch-choice { display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; }
+.arch-choice:hover { border-color: var(--accent); }
+.arch-choice input { margin-top: 4px; accent-color: var(--accent); }
+.arch-choice strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 2px; }
+.arch-choice span { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+.arch-date-row { margin: 14px 0 6px; }
+.arch-date-row label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-quiet); margin-bottom: 6px; }
+.arch-date-row input { padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--ink); }
+.arch-go { background: var(--accent); color: white; border: none; border-radius: 6px; padding: 12px 22px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+.arch-go:hover { background: var(--accent-deep); }
+.arch-go:disabled { opacity: 0.6; cursor: default; }
+.arch-note { font-size: 12px; color: var(--ink-quiet); margin: 10px 0 0; line-height: 1.5; }
+.arch-entry { border-top: 1px solid var(--bg-soft); padding: 12px 0; }
+.arch-entry:first-of-type { border-top: none; padding-top: 0; }
+.arch-entry-day { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.arch-entry-label { font-size: 12px; font-weight: 600; color: var(--ink-quiet); margin: 6px 0 2px; }
+.arch-entry p { font-family: 'Lora', Georgia, serif; font-size: 15px; line-height: 1.6; color: var(--ink); margin: 0; white-space: pre-wrap; }
+.ch-card-archived { background: var(--bg-soft); }
+.ch-card-archived .ch-card-status { color: var(--ink-soft); }

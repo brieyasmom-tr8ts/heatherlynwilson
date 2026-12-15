@@ -7,6 +7,8 @@
 // DELETE { pass_hash, rid, id }                                        - delete a note
 // GET  ?key=ADMIN_KEY          - all notes, newest first (admin)
 // GET  ?pass_hash=...&rid=...  - that device's notes (sync)
+// PUT  ?key=ADMIN_KEY { id, reviewed }   - mark one note reviewed (admin)
+// PUT  ?key=ADMIN_KEY { ids, reviewed }  - mark many at once (admin)
 
 const PASS_HASH = "c3fa377aff2ba553896eaeff28252495d31c0cf5b612cbaf506ab35a01c3ceec";
 
@@ -168,6 +170,24 @@ export async function onRequestPut(context) {
   const body = await context.request.json();
   const noteId = body.id != null ? parseInt(body.id, 10) : null;
   const reviewed = body.reviewed != null ? (body.reviewed ? 1 : 0) : null;
+
+  // Many at once: { ids: [..], reviewed } from the admin's per-reader
+  // "Mark all as complete" box. Only the ids sent are touched.
+  if (Array.isArray(body.ids)) {
+    const ids = [...new Set(body.ids.map(v => parseInt(v, 10)).filter(v => v > 0))].slice(0, 5000);
+    if (!ids.length || reviewed === null) return json({ error: "ids and reviewed required" }, 400);
+    await ensureTable(context.env.DB);
+    try {
+      const stmt = context.env.DB.prepare("UPDATE manuscript_notes_v2 SET reviewed = ? WHERE id = ?");
+      for (let i = 0; i < ids.length; i += 100) {
+        await context.env.DB.batch(ids.slice(i, i + 100).map(id => stmt.bind(reviewed, id)));
+      }
+    } catch (e) {
+      return json({ error: "Could not update." }, 500);
+    }
+    return json({ success: true, updated: ids.length });
+  }
+
   if (!noteId || reviewed === null) return json({ error: "id and reviewed required" }, 400);
 
   await ensureTable(context.env.DB);

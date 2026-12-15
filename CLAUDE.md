@@ -120,7 +120,7 @@ heatherlynwilson/
 ├── admin.html              # HeatherLyn Dashboard (admin, noindex)
 ├── admin-emails.html       # Challenge email editor (admin)
 ├── manuscript.html         # Password-protected book reader for launch team (noindex)
-├── guided.html             # Reader for the novel Guided, built by scripts/build_guided.py (noindex)
+├── guided.html             # Reader for the novel Guided (v33, 39 chapters), built by scripts/build_guided.py (noindex)
 ├── content-queue/          # Queued blog posts (auto-publish MWF)
 │   └── schedule.json       # Publish schedule (skip in publish script)
 ├── functions/api/          # Cloudflare Pages Functions (API endpoints)
@@ -371,6 +371,21 @@ All challenges run on Cloudflare (Pages Functions + D1 + a cron Worker).
    (30 reading days + a closing day). Track is `genesis`. No date in the id so it can
    run again. Official start January 1, 2027. Signup: `challenge-beginnings.html`.
    Full build plan: `docs/beginnings-genesis.md`.
+   **The Story Unfolds timeline is a winding trail** (Heather, December 11, 2026):
+   `challenge/js/timeline.js` lays the 14 registry markers out and draws an SVG path
+   through them that draws itself as the reader scrolls, with footprints behind her, a
+   glowing "you are here" marker (between scenes on days with no marker), a line drawing
+   per scene (`tlIcon`, keyed by marker name) and stars at the night scenes (`tlIsNight`).
+   It always shows the whole story; the old "See the whole story" button is gone. Scenes
+   light by the reader's current day of the challenge, not by her ticks.
+   Tapping a reached scene (`tlOpen`) shows what she wrote in "Who God is" for every
+   day that scene covers (its day to the day before the next scene), with "Write one"
+   on a day she left blank. The lines come from `tlJournalDay` in `beginnings.js`.
+   Every day between scenes has its own stepping stone on the trail (Heather, December
+   12, 2026): it lights as she reaches that day and `tlOpenDay` shows that one day's
+   line. Day 31 has no Who God is box, so its stone offers "Open Day 31" instead. The
+   Who God is step shows the day's chapters (`#bgGodRef`, "Who God is · Genesis 18")
+   and the prompt names them too.
    Pre-launch emails (7, 3 and 1 day before) are plan `beginnings-drip`, added
    December 11, 2026 with the one-time task `beginningsJanuaryOnce`, which also set every
    daily subject to "Day N: " plus the day's title.
@@ -966,6 +981,9 @@ only list that is guaranteed current.
 - **Highlights:** select text → tap Highlight → add optional note. Gold marks with pencil icon.
 - **Notes:** per-chapter textarea at bottom, saves to server via `/api/manuscript-notes`
 - **Admin view:** Manuscript Notes section in admin dashboard shows highlighted passages + reader notes
+- **Mark all as complete (December 15, 2026).** Each reader's card in Manuscript Notes has a
+  "Mark all as complete (N)" box. After a confirm it marks every open note from that reader, for
+  the book being shown, as reviewed in one PUT `{ ids, reviewed: true }` to `/api/manuscript-notes`.
 - **Content:** static snapshot from Google Drive. Must manually rebuild if manuscript changes.
 - noindex/nofollow, not linked from anywhere
 - **Launch Team tab** (added September 2026): two sidebar entries after A Commissioning,
@@ -1049,6 +1067,20 @@ only list that is guaranteed current.
   chapter in `manuscript_readers` was not remapped. A second pass (`rematchGuidedHighlightsOnce`) re-matched highlights after six
   breaks moved, and a third (`rematchGuidedLooseOnce`) places highlights on passages Heather
   has since rewritten by matching most of their words (four-word pieces, at least half).
+- **Guided v12 and v13 from an EPUB (December 13, 2026).** v13 (`Guided_v13.epub`, same day, about 63,100 words) kept the same 41 chapters, so no reading spots moved again. v14 (`Guided_v14.epub`, same day) kept them too. v16 (`Guided_v16.epub`, same day, about 63,000 words) kept them too; it opens most chapters with a countdown line ("GUIDE30: N DAYS UNTIL CONNECTION DAY."), which `build_guided.py` styles as an `h3.r-sub` subheading when it is a chapter's first paragraph, like the old day markers it replaced. v17 (`Guided_v17.epub`, same day) kept the same 41 chapters with one small wording change in Chapter 7. v19 (`Guided_v19.epub`, same day) kept them too, with edits in chapters 6, 8, 12, 21 and 37 to 41. v23 (`Guided_v23.epub`, December 14) kept them too, with small edits through the book. v24 (`Guided_v24.epub`, same day) kept them too, with small edits in chapters 8, 21 and 39. v28 (`Guided_v28.epub`, same day) kept them too, with tightening in chapters 18 to 27. v30 (`Guided_v30.epub`, same day) kept 41 chapters but moved the 27/28 break: the rehearsal-room talk with Lila now opens Chapter 28 after a new "GUIDE30: 2 DAYS" line. v33 (`Guided_v33.epub`, December 15) has 39 chapters: old 37+38 became 37, old 39+40 became 38, old 41 became 39 (new ending set up for book 2). `build_guided.py` now keeps a LAYOUTS list and moves a browser's saved spot (gd_chapter) through every layout after the one it was saved under (gd_layout, now `v33-39ch`). Server notes and progress (manuscript_notes_v2, manuscript_readers) were NOT moved for v12 or v33; Heather said not yet on Dec 14, so notes saved in old chapters 38 to 41 point at the wrong chapter or one that no longer exists. Heather sent v12 as `Guided_v12.epub`
+  (41 chapters, about 63,600 words; old Chapters 24 and 25 are now Chapter 24, so old 25-42
+  are now 24-41; the 11/12, 28/29 and 30/31 breaks also moved a few paragraphs). Build from
+  an EPUB with `python3 -I scripts/build_guided.py <file>.epub`. The EPUB has only `<p>`
+  lines (no subheadings, colors, centering or scene-break rules) and marks journal entries
+  with span classes `mara` (Caveat, `.g-hand-a`) and `mom` (Indie Flower, `.g-hand-b`). The
+  script keeps the old look (subheading, red, centered) for any line whose words are
+  unchanged, reading it from the guided.html being replaced, and checks every word against
+  the EPUB. v12 has no scene breaks at all (the four ✦✦✦ dividers and two "* * *" lines are
+  gone in her file). Reading spots: `LAYOUT`/`LAYOUT_MOVE_FROM` in the script move a saved
+  `gd_chapter` at old Chapter 25 or later back one, once per browser (`gd_layout`). Server
+  notes (`manuscript_notes_v2`) and reader progress (`manuscript_readers`) saved before v12
+  went live (2026-12-13 14:11:20 UTC) have NOT been moved yet: a note left on old Chapter 25
+  or later shows one chapter late until a one-time remap runs (waiting on Heather's OK).
 
 ## Social Auto-Posting
 

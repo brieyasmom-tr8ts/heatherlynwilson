@@ -92,6 +92,11 @@ export async function onRequestPost(context) {
     try { await db.prepare(sql).bind(email, challenge).run(); } catch (e) {}
   }
 
+  // Starting over also ends an archive, if this challenge was archived.
+  try {
+    await db.prepare("UPDATE challenge_archives SET state = 'resumed', restarted_at = datetime('now'), resume_on = ?, resume_day = 1 WHERE email = ? AND challenge = ? AND (state = 'archived' OR (state = 'resumed' AND resume_day > 1))").bind(newStart, email, challenge).run();
+  } catch (e) {}
+
   // Set the fresh start date, and optionally switch plans for the new round
   // (e.g. finished the whole Bible, doing it again chronologically).
   const BIBLE_TRACKS = ["full-bible", "new-testament", "chronological", "bible-90", "chrono-90", "ot-90", "nt-90"];

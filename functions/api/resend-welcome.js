@@ -24,6 +24,7 @@ const CHALLENGE_NAMES = {
   "october-proverbs-2026": "Around the Table",
   "november-thanks-2026": "Give Thanks",
   "december-gospels-2026": "God With Us",
+  "beginnings-genesis": "Beginnings",
 };
 
 const OFFICIAL_STARTS = {
@@ -32,6 +33,7 @@ const OFFICIAL_STARTS = {
   "october-proverbs-2026": "October 1",
   "november-thanks-2026": "November 1",
   "december-gospels-2026": "December 1",
+  "beginnings-genesis": "January 1",
 };
 
 const TRACK_LABELS = {
@@ -52,6 +54,7 @@ const TRACK_LABELS = {
   "all-psalms": "All 150 Psalms in 30 days",
   "four-gospels": "All four Gospels in December",
   "luke": "Luke, one chapter a day",
+  "genesis": "All of Genesis in a month",
 };
 
 export async function onRequestPost(context) {

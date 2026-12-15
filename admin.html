@@ -3881,9 +3881,17 @@ function renderManuscriptNotes() {
         '</div></div>';
     }
 
+    // One box per reader that marks all of their open notes reviewed.
+    var markAll = unreviewed.length
+      ? '<label style="display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 10px;border:1px solid #e5e0d5;border-radius:6px;background:#faf6ef;cursor:pointer;font-size:12px;font-weight:600;color:#4b5563;">' +
+        '<input type="checkbox" data-ids="' + unreviewed.map(function(n) { return n.id; }).join(',') + '" data-reader="' + escapeHtml(reader).replace(/"/g, '&quot;') + '" onchange="markReaderNotesReviewed(this)" style="cursor:pointer;accent-color:#22c55e;">' +
+        'Mark all as complete (' + unreviewed.length + ')</label>'
+      : '<div style="margin:0 0 10px;font-size:12px;font-weight:600;color:#22c55e;">All complete</div>';
+
     return '<div class="contact-card">' +
       '<div class="contact-header"><div class="contact-name">' + escapeHtml(reader) + '</div>' +
       '<div class="contact-date">' + rows.length + (rows.length === 1 ? ' note' : ' notes') + ' &middot; last ' + easternDate(latest) + '</div></div>' +
+      markAll +
       unreviewedHtml + reviewedHtml +
       '</div>';
   }).join('');
@@ -4064,6 +4072,29 @@ function toggleNoteReviewed(noteId, checked) {
     .then(function(r) { return r.json(); })
     .then(function() { loadManuscriptNotes().then(function() { renderManuscriptNotes(); }); })
     .catch(function(e) { alert('Error: ' + e.message); });
+}
+
+// Marks every open note from one reader as reviewed, after a confirm.
+function markReaderNotesReviewed(box) {
+  var ids = (box.getAttribute('data-ids') || '').split(',').map(function(v) { return parseInt(v, 10); }).filter(function(v) { return v > 0; });
+  var reader = box.getAttribute('data-reader') || 'this reader';
+  if (!ids.length) return;
+  if (!confirm('Mark all ' + ids.length + (ids.length === 1 ? ' note' : ' notes') + ' from ' + reader + ' as complete?')) {
+    box.checked = false;
+    return;
+  }
+  box.disabled = true;
+  fetch('/api/manuscript-notes?key=' + encodeURIComponent(adminKey), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids: ids, reviewed: true }),
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (!d || !d.success) alert('Could not mark them complete. ' + ((d && d.error) || ''));
+      return loadManuscriptNotes().then(function() { renderManuscriptNotes(); });
+    })
+    .catch(function(e) { box.disabled = false; box.checked = false; alert('Error: ' + e.message); });
 }
 
 // ---- Init ----

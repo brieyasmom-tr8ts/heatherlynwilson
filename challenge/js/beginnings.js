@@ -73,6 +73,12 @@ function bgRenderDay() {
     document.getElementById('bgReadBG').href = 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(ref) + '&version=NLT';
     document.getElementById('bgReadCheckbox').checked = bgCheckedDays.has(day);
     var saved = (bgEntries[day] || {});
+    // The day's chapters beside the question, so she knows which reading the
+    // line is about (Heather, December 12, 2026).
+    document.getElementById('bgGodRef').textContent = e.reading ? ' \u00b7 ' + e.reading : '';
+    document.getElementById('bgGodPrompt').textContent = e.reading
+      ? 'Write one line. What did ' + e.reading + ' show you about Him?'
+      : 'Write one line. What did today\u2019s reading show you about Him?';
     document.getElementById('bgGodLine').value = saved.god_speaking || '';
     document.getElementById('bgGodStatus').textContent = '';
   }
@@ -86,12 +92,13 @@ function bgRenderDay() {
 function bgRenderGrid() {
   var html = '';
   for (var d = 1; d <= BG_TOTAL; d++) {
-    var cls = 'jd-day';
-    if (bgCheckedDays.has(d)) cls += ' done';
+    var cls = 'day-dot';
+    if (bgCheckedDays.has(d)) cls += ' completed';
+    if (d === bgCurrentDay) cls += ' current';
     if (d === bgViewingDay) cls += ' viewing';
     if (d > bgCurrentDay) cls += ' future';
-    html += '<button class="' + cls + '" onclick="bgGoToDay(' + d + ')"' +
-      (d > bgCurrentDay ? ' disabled' : '') + '>' + d + '</button>';
+    html += '<button type="button" class="' + cls + '" onclick="bgGoToDay(' + d + ')"' +
+      (d > bgCurrentDay ? ' disabled' : '') + ' aria-label="Day ' + d + '">' + d + '</button>';
   }
   document.getElementById('bgDayGrid').innerHTML = html;
 }
@@ -153,6 +160,40 @@ function bgSaveGodLine(btn) {
   bgRenderGodList();
   btn.disabled = true;
   bgSave(day, 'bgGodStatus').then(function() { btn.disabled = false; });
+}
+
+// What the timeline shows when she taps a scene: that day's reading and the
+// line she wrote about who God is, if she wrote one.
+function tlJournalDay(d) {
+  var e = bgEntry(d);
+  return {
+    reading: e.reading && e.reading !== '—' ? e.reading : '',
+    line: (bgEntries[d] || {}).god_speaking || '',
+    // The closing day has no reading and no Who God is box.
+    noBox: !e.reading || e.reading === '\u2014'
+  };
+}
+
+// "Write one" on the timeline: open that day and put her in the Who God is box.
+function tlGoWrite(d) {
+  bgGoToDay(d);
+  var block = document.getElementById('bgGodBlock');
+  if (block && block.scrollIntoView) {
+    try { block.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { block.scrollIntoView(); }
+  }
+  var box = document.getElementById('bgGodLine');
+  if (box) setTimeout(function() { try { box.focus({ preventScroll: true }); } catch (e) { box.focus(); } }, 400);
+}
+
+// The closing day's stone on the timeline: open that day's letter.
+function tlGoDay(d) {
+  bgGoToDay(d);
+  var el = document.getElementById('bgDayLabel');
+  if (el && el.scrollIntoView) {
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { el.scrollIntoView(); }
+  }
 }
 
 // Every line she has written, newest first. This is the thing the month is for,
