@@ -4,6 +4,7 @@ import { remapGuidedNotesOnce, rematchGuidedHighlightsOnce, rematchGuidedLooseOn
 import { gospelsEmailFixesOnce } from "./gospels-emails-2026-11-24.js";
 import { beginningsJanuaryOnce, BEGINNINGS_DRIP_EMAILS } from "./beginnings-january-2026-12-11.js";
 import { beginningsWelcomeCheckOnce } from "./beginnings-welcome-check-2026-12-15.js";
+import { firstPeter28DaysOnce } from "./first-peter-28-days-2026-12-15.js";
 /**
  * HeatherLynWilson.com Daily Cron Worker
  *
@@ -75,6 +76,7 @@ export default {
     try { await gospelsEmailFixesOnce(env, diagPut); } catch (e) { console.error("Gospels email fixes:", e.message); }
     try { await beginningsJanuaryOnce(env, diagPut); } catch (e) { console.error("Beginnings January:", e.message); }
     try { await beginningsWelcomeCheckOnce(env, diagPut); } catch (e) { console.error("Beginnings welcome check:", e.message); }
+    try { await firstPeter28DaysOnce(env, diagPut); } catch (e) { console.error("First Peter 28:", e.message); }
     // The two main sends fire at both UTC hours (summer and winter) and run only
     // on the one that is the right Eastern hour, so they stay at 6:05am and
     // 8:05am Eastern all year (December 5 2026; before that they ran at 5:05am
@@ -692,8 +694,8 @@ const FB_CHALLENGE_PROMOS = {
     link: SITE + "/challenge-first-peter",
     image: SITE + "/images/og-challenge-v2.png",
     posts: [
-      "Living Hope starts February 1st.\n\nRead the book of 1 Peter every single day for 31 days. Same five chapters, thirty-one times. Peter wrote it to people who were scattered and struggling, and the word he keeps handing them is hope.\n\nJoin us. It is free.",
-      "Read less. Read deeper.\n\nWhat would happen if you read the same five chapters of the Bible every day for a month? That is One Book Deep. In February it is 1 Peter. Every day. For 31 days.\n\nEach day you write down where you need the hope. By day 31 you have a journal of everywhere you needed it and where it showed up.",
+      "Living Hope starts February 1st.\n\nRead the book of 1 Peter every single day for 28 days. Same five chapters, twenty-eight times. Peter wrote it to people who were scattered and struggling, and the word he keeps handing them is hope.\n\nJoin us. It is free.",
+      "Read less. Read deeper.\n\nWhat would happen if you read the same five chapters of the Bible every day for a month? That is One Book Deep. In February it is 1 Peter. Every day. For 28 days.\n\nEach day you write down where you need the hope. By day 28 you have a journal of everywhere you needed it and where it showed up.",
       "Peter says to always be ready to give the reason for the hope you have.\n\nCould you answer that right now, in your own words?\n\nLiving Hope starts February 1st. 1 Peter, every day, for a month. Bring a friend and read it together."
     ]
   },
@@ -3532,7 +3534,7 @@ const DRIP = {
     emails: {
       7: { subject: "One week until Living Hope", body: "Good morning, {{name}}.\n\nOne week from today, we begin.\n\nOne week from today, you and I start reading the entire book of 1 Peter, every single day, for a month. Five chapters. About 15 minutes.\n\nPeter wrote it to people who were scattered, struggling and paying a real cost for following Jesus. The word he keeps handing them is hope.\n\nThis week, do two things. Pick the time you will read each morning. And tell one person you are doing this, so you are not doing it alone.\n\nYour dashboard is ready whenever you want to look around.\n\nSee you on day one.\n\nHeather" },
       3: { subject: "Three days. Is there someone who needs this hope?", body: "Good morning, {{name}}.\n\nThree days until we start.\n\nHere is my one ask this morning. Is there someone who needs hope right now? A friend in a hard season, your sister, someone in your small group who is worn down.\n\nText them the link. It is the easiest way to make sure you both finish.\n\nheatherlynwilson.com/challenge-first-peter\n\nThree days. See who comes to mind.\n\nHeather" },
-      1: { subject: "Tomorrow we begin. 1 Peter, every day.", body: "Good morning, {{name}}.\n\nTomorrow we begin.\n\nAt 6am you will get your first email from me. Open it, then open your Bible to 1 Peter chapter 1 and read all five chapters. Do not overthink it. Just read.\n\nThe same book, thirty-one times. Repetition is how the Word moves from your head to your heart.\n\nIn chapter three Peter says to always be ready to give the reason for the hope you have. That is where we are going. By day 31 I want you to be able to answer that in your own words.\n\nSee you in the morning.\n\nHeather" }
+      1: { subject: "Tomorrow we begin. 1 Peter, every day.", body: "Good morning, {{name}}.\n\nTomorrow we begin.\n\nAt 6am you will get your first email from me. Open it, then open your Bible to 1 Peter chapter 1 and read all five chapters. Do not overthink it. Just read.\n\nThe same book, twenty-eight times. Repetition is how the Word moves from your head to your heart.\n\nIn chapter three Peter says to always be ready to give the reason for the hope you have. That is where we are going. By day 28 I want you to be able to answer that in your own words.\n\nSee you in the morning.\n\nHeather" }
     }
   },
   "august-james-2026": {

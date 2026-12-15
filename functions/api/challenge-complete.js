@@ -72,7 +72,7 @@ const CHALLENGE_META = {
   "obd-first-peter": {
     name: "Living Hope",
     subject: "You finished Living Hope",
-    body: (name) => `${name},\n\n31 days in 1 Peter. Every single one.\n\nPeter wrote that letter to people who were scattered and under real pressure, and the word he kept handing them was hope. You have now read it thirty one times. That is not a verse you looked up. That is something you carry.\n\nOn day 15 I asked you why you have hope, and on day 31 I asked you again. Keep that answer somewhere you can find it.\n\nYour dashboard: https://heatherlynwilson.com/challenge/dashboard\n\nHeather`,
+    body: (name) => `${name},\n\n31 days in 1 Peter. Every single one.\n\nPeter wrote that letter to people who were scattered and under real pressure, and the word he kept handing them was hope. You have now read it twenty-eight times. That is not a verse you looked up. That is something you carry.\n\nOn day 15 I asked you why you have hope, and on day 31 I asked you again. Keep that answer somewhere you can find it.\n\nYour dashboard: https://heatherlynwilson.com/challenge/dashboard\n\nHeather`,
   },
   "abc-memory-2027": {
     name: "ABC Memory Challenge",
