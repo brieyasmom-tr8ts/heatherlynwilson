@@ -32,7 +32,7 @@ function jamesRunPreview(params) {
 
   var fakeDay = parseInt(params.get('day') || '4', 10);
   if (!Number.isFinite(fakeDay) || fakeDay < 1) fakeDay = 1;
-  if (fakeDay > 31) fakeDay = 31;
+  if (fakeDay > obdDays()) fakeDay = obdDays();
   jamesCurrentDay = fakeDay;
   jamesViewingDay = fakeDay;
 
@@ -181,7 +181,7 @@ function jamesRenderDay() {
   var entry = jamesEntries[day] || {};
   var isFuture = (day > jamesCurrentDay);
 
-  document.getElementById('jDayLabel').textContent = 'DAY ' + day + ' OF 31';
+  document.getElementById('jDayLabel').textContent = 'DAY ' + day + ' OF ' + obdDays();
   document.getElementById('jDayPrayer').textContent = email.prayer_focus || '';
   document.getElementById('jPrevDay').disabled = (day <= 1);
   document.getElementById('jNextDay').disabled = (day >= jamesCurrentDay);
@@ -235,7 +235,7 @@ function jamesUpdateStepNumbers(entry) {
 function jamesRenderDayGrid() {
   var grid = document.getElementById('jDayGrid');
   var html = '';
-  for (var d = 1; d <= 31; d++) {
+  for (var d = 1; d <= obdDays(); d++) {
     var classes = 'day-dot';
     if (jamesCheckedDays.has(d)) classes += ' completed';
     if (d === jamesCurrentDay) classes += ' current';
@@ -286,8 +286,12 @@ function jamesUpdateStats() {
   document.getElementById('jHeroTotal').textContent = jamesCheckedDays.size;
   document.getElementById('jHeroDay').textContent = jamesCurrentDay;
   document.getElementById('jSideStreak').textContent = jamesStreak;
-  document.getElementById('jProgressFill').style.width = Math.round((jamesCheckedDays.size / 31) * 100) + '%';
+  document.getElementById('jProgressFill').style.width = Math.round((jamesCheckedDays.size / obdDays()) * 100) + '%';
   document.getElementById('jProgressText').textContent = jamesCheckedDays.size;
+  var jpt = document.getElementById('jProgressTotal');
+  if (jpt) jpt.textContent = obdDays();
+  var jho = document.getElementById('jHeroDayOf');
+  if (jho) jho.textContent = 'of ' + obdDays();
   // Solo readers get a personal share link once they have read at least
   // once. Group members get theirs from renderGroupDashboard instead.
   var hs = document.getElementById('jHeroShareLink');
@@ -298,9 +302,9 @@ function jamesUpdateStats() {
   jamesUpdateHeroDone();
   renderRestart(JAMES_CHALLENGE);
 
-  // Certificate, once all thirty-one days are marked off.
+  // Certificate, once every day is marked off (28 or 31 for 1 Peter).
   var jc = document.getElementById('jCertCard');
-  if (jc && jamesCheckedDays.size >= 31) {
+  if (jc && jamesCheckedDays.size >= obdDays()) {
     jc.style.display = 'block';
     document.getElementById('jCertLink').href = 'certificate.html?email=' + encodeURIComponent(userEmail) +
       '&token=' + encodeURIComponent(userToken) + '&challenge=' + encodeURIComponent(JAMES_CHALLENGE);
@@ -466,7 +470,7 @@ function jamesSaveEntry(day, minimizeAfter) {
           var nav = document.querySelector('#jamesView .journal-tab-nav');
           if (nav) nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-        jamesLoadJournalData().then(function() { jamesUpdateStats(); maybeShowCompletionCelebration(JAMES_CHALLENGE, 31, jamesCheckedDays.size); });
+        jamesLoadJournalData().then(function() { jamesUpdateStats(); maybeShowCompletionCelebration(JAMES_CHALLENGE, obdDays(), jamesCheckedDays.size); });
         if (activeGroupId) loadGroupDashboard(activeGroupId);
       } else {
         st.textContent = 'Could not save. Try again.';
@@ -506,7 +510,7 @@ function jamesDownloadJournal() {
   // Only days with something written make the printed journal. Days that
   // were read but left blank would just print as filler.
   var days = [];
-  for (var d = 1; d <= 31; d++) {
+  for (var d = 1; d <= obdDays(); d++) {
     var e = jamesEntries[d];
     if (!e) continue;
     if (!e.stood_out && !e.god_speaking && !e.prayer && !e.yesterday_reflection) continue;

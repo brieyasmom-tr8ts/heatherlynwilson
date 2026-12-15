@@ -251,7 +251,8 @@
       "notes": [
         "Launches February 1, 2027. Signups before then are held to the 1st.",
         "Its own challenge id rather than a track of august-james-2026, so finishing James and finishing 1 Peter count separately. The id already matches the naming in docs/challenge-architecture.md so it never needs renaming.",
-        "Heather wrote all 31 days herself. The focus field carries her 'Today's hope' line, which is this book's equivalent of the James prayer focus."
+        "Heather wrote all 31 days herself. The focus field carries her 'Today's hope' line, which is this book's equivalent of the James prayer focus.",
+        "Length goes by the start month (Heather, December 15, 2026): a February start runs 28 days on plan first-peter-28 (Days 12, 16 and 25 of the 31 left out, ending on the finale); any other month runs all 31 on plan first-peter. A restart goes by its new start date. total and the certificate below are the February wording; the certificate page and dashboard swap in 31 for the other months."
       ],
       "tracks": [
         {

@@ -434,14 +434,16 @@ export async function onRequestPost(context) {
     } else if (challenge === "obd-first-peter") {
       const pDash = `${origin}/challenge/dashboard.html?email=${encodeURIComponent(email)}&token=${dashToken}#obd-first-peter`;
       const pStart = personalStartDate || "2027-02-01";
+      // 28 days for a February start, 31 for any other month (Heather, December 15, 2026).
+      const pDays = String(pStart).slice(5, 7) === "02" ? 28 : 31;
       subject = "You're in! Living Hope starts " + formatDateShort(pStart) + ".";
       htmlContent = buildSimpleWelcomeEmail(name, pDash, unsubUrl, groupInviteUrl, {
         badge: "ONE BOOK DEEP",
         heading: `You are in, ${name || "friend"}!`,
         lines: [
-          `Starting ${formatDateShort(pStart)}, you will read the whole book of 1 Peter every day for 28 days. All five chapters. The same book, every morning.`,
+          `Starting ${formatDateShort(pStart)}, you will read the whole book of 1 Peter every day for ${pDays} days. All five chapters. The same book, every morning.`,
           "That sounds repetitive because it is. Repetition is how the Word gets from your head to your heart. By the end, Peter will be part of you.",
-          "Every day I will give you one place in 1 Peter where we find hope, and one question to sit with. By day 28 you should be able to say why you have hope, in your own words."
+          `Every day I will give you one place in 1 Peter where we find hope, and one question to sit with. By day ${pDays} you should be able to say why you have hope, in your own words.`
         ],
         inviteFallback: "heatherlynwilson.com/challenge-first-peter",
         footerName: "One Book Deep at heatherlynwilson.com"
@@ -572,8 +574,11 @@ async function sendFirstDayEmail(db, origin, apiKey, challenge, track, name, ema
     contentUrl = origin + "/challenge/emails-" + plan + ".json"; hash = "#december-gospels-2026"; total = 31;
     footer = "the God With Us challenge"; invite = "heatherlynwilson.com/challenge-gospels";
   } else if (challenge === "obd-first-peter") {
-    plan = "first-peter";
-    contentUrl = origin + "/challenge/emails-first-peter.json"; hash = "#obd-first-peter"; total = 28;
+    // Day 1 goes out today, so today's month decides the length: 28 days
+    // (plan "first-peter-28") in February, 31 (plan "first-peter") otherwise.
+    const fpFeb = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }).slice(5, 7) === "02";
+    plan = fpFeb ? "first-peter-28" : "first-peter";
+    contentUrl = origin + "/challenge/" + (fpFeb ? "emails-first-peter.json" : "emails-first-peter-31.json"); hash = "#obd-first-peter"; total = fpFeb ? 28 : 31;
     footer = "the One Book Deep challenge"; invite = "heatherlynwilson.com/challenge-first-peter";
   } else if (challenge === "abc-memory-2027") {
     // ABC's letter emails are built by the daily worker in their own layout.

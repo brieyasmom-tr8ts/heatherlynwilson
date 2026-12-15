@@ -249,11 +249,15 @@ var isProverbs = challenge === 'october-proverbs-2026';
 var isThanks = challenge === 'november-thanks-2026';
 var isGospels = challenge === 'december-gospels-2026';
 var isJames = challenge === 'august-james-2026';
+// 1 Peter runs 28 days for a February start and 31 for any other month
+// (Heather, December 15, 2026). Its progress is in the journal, like James.
+var isFirstPeter = challenge === 'obd-first-peter';
+function fpDaysFor(iso) { return String(iso || '2027-02-01').slice(5, 7) === '02' ? 28 : 31; }
 // ABC is measured in verses learned, not days, so it counts to 21 and reads a
 // different API from every other challenge.
 var isAbc = challenge === 'abc-memory-2027';
 var totalNeeded = isAbc ? 21 : ((isBeatitudes || isThanks) ? 30 : 31); // becomes 90 for the 3-month tracks once the track is known
-var defaultStart = isBeatitudes ? '2026-09-01' : (isProverbs ? '2026-10-01' : (isThanks ? '2026-11-01' : (isGospels ? '2026-12-01' : (isJames ? '2026-08-01' : (isAbc ? '2027-01-01' : '2026-07-01')))));
+var defaultStart = isBeatitudes ? '2026-09-01' : (isProverbs ? '2026-10-01' : (isThanks ? '2026-11-01' : (isGospels ? '2026-12-01' : (isJames ? '2026-08-01' : isFirstPeter ? '2027-02-01' : (isAbc ? '2027-01-01' : '2026-07-01')))));
 
 // challenge/registry.json carries the certificate wording and the day count
 // for every track. Loaded before either path below so preview and the live
@@ -290,6 +294,7 @@ if (preview) {
   var previewTrack = params.get('track') || (isBeatitudes ? 'niv' : 'full-bible');
   if ((previewTrack || '').slice(-3) === '-90') totalNeeded = 90;
   var previewStart = params.get('start') || defaultStart;
+  if (isFirstPeter) totalNeeded = fpDaysFor(previewStart);
   document.getElementById('loading').style.display = 'none';
   showCertificate(previewName, previewTrack, previewStart);
 } else if (!email || !token) {
@@ -299,7 +304,7 @@ if (preview) {
   // Beatitudes memory challenge and the family Proverbs challenge.
   var progressUrl = isAbc
     ? '/api/abc-progress?email=' + encodeURIComponent(email) + '&token=' + encodeURIComponent(token)
-    : ((isBeatitudes || isProverbs || isThanks || isGospels || isJames)
+    : ((isBeatitudes || isProverbs || isThanks || isGospels || isJames || isFirstPeter)
       ? '/api/challenge-journal?email=' + encodeURIComponent(email) + '&token=' + encodeURIComponent(token) + '&challenge=' + challenge
       : '/api/challenge-checkin?email=' + encodeURIComponent(email) + '&token=' + encodeURIComponent(token));
   Promise.all([
@@ -323,6 +328,7 @@ if (preview) {
     var track = mine ? (mine.track || (isBeatitudes ? 'niv' : 'full-bible')) : (userData.user.track || (isBeatitudes ? 'niv' : 'full-bible'));
     if ((track || '').slice(-3) === '-90') totalNeeded = 90;
     var startIso = mine ? (mine.personal_start_date || defaultStart) : defaultStart;
+    if (isFirstPeter) totalNeeded = fpDaysFor(startIso);
     // ABC reports a row per letter with a status; 2 means learned.
     var total = isAbc
       ? (progressData.progress || []).filter(function(r) { return (r.status || 0) >= 2; }).length
@@ -484,6 +490,16 @@ function showCertificate(name, track, startIso) {
   var regTrack = certRegistryTrack(challenge, track);
   if (regTrack && regTrack.certificate) cfg = regTrack.certificate;
   if (!cfg) cfg = certConfigFallback(challenge, track);
+  // The registry wording is the February (28-day) version.
+  if (isFirstPeter && totalNeeded === 31) {
+    var fp = {};
+    Object.keys(cfg).forEach(function(k) {
+      fp[k] = typeof cfg[k] === 'string'
+        ? cfg[k].split('twenty-eight').join('thirty-one').split('28 Days').join('31 Days').split('28 days').join('31 days')
+        : cfg[k];
+    });
+    cfg = fp;
+  }
 
   document.getElementById('certInner').innerHTML =
     '<div class="cert-eyebrow">Certificate of Completion</div>' +

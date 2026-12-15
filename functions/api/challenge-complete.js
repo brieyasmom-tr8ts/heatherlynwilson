@@ -17,6 +17,7 @@ const CHALLENGE_TOTALS = {
   "october-proverbs-2026": 31,
   "november-thanks-2026": 30,
   "december-gospels-2026": 31,
+  // 1 Peter: 28 for a February start, 31 otherwise. See totalFor.
   "obd-first-peter": 28,
   "beginnings-genesis": 31,
   // ABC is counted in verses learned, not days checked off, so its finish line
@@ -28,8 +29,11 @@ const CHALLENGE_TOTALS = {
 // and the dashboard both work the real length out from the track; this check
 // did not, so a 3-month reader only had to tick 31 days to pass a gate meant
 // to prove they had done all 90.
-function totalFor(challenge, track) {
+function totalFor(challenge, track, start) {
   if (challenge === "july-2026" && String(track || "").endsWith("-90")) return 90;
+  // 1 Peter runs 28 days for a February start and 31 for any other month
+  // (Heather, December 15, 2026). A restart goes by its new start date.
+  if (challenge === "obd-first-peter") return String(start || "2027-02-01").slice(5, 7) === "02" ? 28 : 31;
   return CHALLENGE_TOTALS[challenge];
 }
 
@@ -72,7 +76,7 @@ const CHALLENGE_META = {
   "obd-first-peter": {
     name: "Living Hope",
     subject: "You finished Living Hope",
-    body: (name) => `${name},\n\n31 days in 1 Peter. Every single one.\n\nPeter wrote that letter to people who were scattered and under real pressure, and the word he kept handing them was hope. You have now read it twenty-eight times. That is not a verse you looked up. That is something you carry.\n\nOn day 15 I asked you why you have hope, and on day 31 I asked you again. Keep that answer somewhere you can find it.\n\nYour dashboard: https://heatherlynwilson.com/challenge/dashboard\n\nHeather`,
+    body: (name, total) => `${name},\n\n${total} days in 1 Peter. Every single one.\n\nPeter wrote that letter to people who were scattered and under real pressure, and the word he kept handing them was hope. You have now read it ${total === 28 ? "twenty-eight" : "thirty-one"} times. That is not a verse you looked up. That is something you carry.\n\nOn day 15 I asked you why you have hope, and on day 31 I asked you again. Keep that answer somewhere you can find it.\n\nYour dashboard: https://heatherlynwilson.com/challenge/dashboard\n\nHeather`,
   },
   "abc-memory-2027": {
     name: "ABC Memory Challenge",
@@ -103,12 +107,12 @@ export async function onRequestPost(context) {
     let signupRow = null;
     try {
       signupRow = await db.prepare(
-        "SELECT name, track FROM challenge_signups WHERE email = ? AND challenge = ?"
+        "SELECT name, track, personal_start_date FROM challenge_signups WHERE email = ? AND challenge = ?"
       ).bind(email, challenge).first();
     } catch (e) {}
     const track = (signupRow && signupRow.track) || "";
 
-    const total = totalFor(challenge, track);
+    const total = totalFor(challenge, track, signupRow && signupRow.personal_start_date);
     if (total) {
       let done = 0;
       try {
