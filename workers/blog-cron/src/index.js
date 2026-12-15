@@ -2,7 +2,6 @@ import { PROVERBS_VOICE_EDITS, PROVERBS_LITTLES } from "./proverbs-voice-2026-10
 import { brevoListSync } from "./brevo-sync.js";
 import { remapGuidedNotesOnce, rematchGuidedHighlightsOnce, rematchGuidedLooseOnce } from "./guided-notes-remap-2026-10-20.js";
 import { gospelsEmailFixesOnce } from "./gospels-emails-2026-11-24.js";
-import { gospelsBeginningsBlockOnce } from "./gospels-beginnings-block-2026-12-15.js";
 import { beginningsJanuaryOnce, BEGINNINGS_DRIP_EMAILS } from "./beginnings-january-2026-12-11.js";
 import { beginningsWelcomeCheckOnce } from "./beginnings-welcome-check-2026-12-15.js";
 /**
@@ -74,7 +73,6 @@ export default {
     try { await rematchGuidedLooseOnce(env); } catch (e) { console.error("Guided notes loose:", e.message); }
     try { await btsAnnouncementTick(env); } catch (e) { console.error("BTS announcement:", e.message); }
     try { await gospelsEmailFixesOnce(env, diagPut); } catch (e) { console.error("Gospels email fixes:", e.message); }
-    try { await gospelsBeginningsBlockOnce(env, diagPut); } catch (e) { console.error("Gospels Beginnings block:", e.message); }
     try { await beginningsJanuaryOnce(env, diagPut); } catch (e) { console.error("Beginnings January:", e.message); }
     try { await beginningsWelcomeCheckOnce(env, diagPut); } catch (e) { console.error("Beginnings welcome check:", e.message); }
     // The two main sends fire at both UTC hours (summer and winter) and run only
@@ -3011,7 +3009,13 @@ async function sendOneChallenge(env, cfg, todayDate, optouts) {
         const d = (db90[plan] && db90[plan][personalDay]) || (fb90[plan] && fb90[plan][personalDay - 1]);
         if (!d) return;
         subject = d.subject || ("Day " + personalDay + ": The Gospels");
-        const body = (d.body || "").replace("Good morning.", `Good morning, ${name}.`);
+        // Beginnings pointer (Heather, Dec 15 2026): last two days only, and only when the send itself
+        // is on Dec 30 or 31 Eastern, so a late starter reaching Day 30 in January never gets it.
+        const gospelsEtDate = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+        const gospelsBlock = ((personalDay === 30 || personalDay === 31) && (gospelsEtDate === "2026-12-30" || gospelsEtDate === "2026-12-31"))
+          ? "January starts Friday\n\nYou have read the Gospels with me all month. Come start the year at the beginning with me: Beginnings, all of Genesis in 31 days, starting January 1.\n\nJoin Beginnings:\nhttps://heatherlynwilson.com/challenge-beginnings" : "";
+        let body = (d.body || "").replace("Good morning.", `Good morning, ${name}.`);
+        if (gospelsBlock) body = body.replace(/\s+$/, "") + "\n\n" + gospelsBlock;
         htmlContent = buildChallengeEmail({ dayNum: personalDay, total: cfg.total, eyebrow: (d.focus ? d.focus + " | " : "") + (d.reading || "Today's reading"), heading: d.title || "God With Us", body, dashboardUrl, communityCount, invite: cfg.invite, footer: cfg.footer, unsubUrl, groupBlock, nextBlock });
       } else if (cfg.id === "abc-memory-2027") {
         // ABC emails only go out on the specific days each letter is released
