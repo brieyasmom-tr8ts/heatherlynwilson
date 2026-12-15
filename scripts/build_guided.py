@@ -38,6 +38,7 @@ It refuses to write if the text that comes out differs from the doc's text by
 anything other than what it is meant to drop. Run python3 scripts/check_site.py after.
 """
 import html
+import json
 import os
 import re
 import sys
@@ -52,8 +53,16 @@ TITLE = "Guided"
 # give it a new name here and say how old positions move. v12 (December 13,
 # 2026): old Chapters 24 and 25 became Chapter 24, so old Chapter 25 and later
 # move back one. Positions are 0-based: old Chapter 25 is 24.
-LAYOUT = "v12-41ch"
-LAYOUT_MOVE_FROM = 24   # saved positions at or after this move back one
+# Chapter layouts, oldest first. A browser's saved spot (gd_chapter, a 0-based
+# chapter index) is moved through every layout after the one it was saved under.
+# Each step is (name, JS expression mapping s, the old index, to the new one).
+LAYOUTS = [
+    # v12: old chapters 24 and 25 became one chapter 24.
+    ("v12-41ch", "s>=24?s-1:s"),
+    # v33: old 37+38 became 37, old 39+40 became 38, old 41 became 39.
+    ("v33-39ch", "s<37?s:s===37?36:s<=39?37:38"),
+]
+LAYOUT = LAYOUTS[-1][0]
 
 HAND_A = "Caveat"
 HAND_B = "Indie Flower"
@@ -505,10 +514,15 @@ def build_page(main_html, chapters):
     t = t.replace(old_restore, (
         "function restorePosition(){\n"
         "  // The chapter layout changed (scripts/build_guided.py, LAYOUT): move a spot saved under the old one.\n"
-        "  try{if(localStorage.getItem('gd_layout')!=='%s'){var s0=parseInt(localStorage.getItem('gd_chapter')||'0');"
-        "if(localStorage.getItem('gd_chapter')!==null&&s0>=%d)localStorage.setItem('gd_chapter',s0-1);"
+        "  try{var L=localStorage.getItem('gd_layout');if(L!=='%s'){var c=localStorage.getItem('gd_chapter');"
+        "if(c!==null){var s=parseInt(c)||0,k=%s.indexOf(L);"
+        "%s"
+        "localStorage.setItem('gd_chapter',s);}"
         "localStorage.setItem('gd_layout','%s');}}catch(e){}\n"
-        "  var saved=parseInt(localStorage.getItem('gd_chapter')||'0');") % (LAYOUT, LAYOUT_MOVE_FROM, LAYOUT), 1)
+        "  var saved=parseInt(localStorage.getItem('gd_chapter')||'0');") % (
+            LAYOUT, json.dumps([n for n, _ in LAYOUTS]),
+            "".join("if(k<%d)s=(%s);" % (i, f) for i, (_, f) in enumerate(LAYOUTS)),
+            LAYOUT), 1)
 
     # 6. Label every notes and progress call with the book.
     # Bodies: every object that carries the password also carries the book.
