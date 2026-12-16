@@ -217,12 +217,18 @@ body.locked .lt-panel{display:none !important;}
 .chapter p.g-hand-a{font-family:'Caveat',cursive;}
 .chapter p.g-hand-b{font-family:'Indie Flower',cursive;font-size:1.1em;}
 .chapter p.g-center{text-align:center;}
+.gate{overflow-y:auto;}
+.gate-box{margin:auto;}
+.gate-cover{display:block;width:auto;height:auto;max-width:200px;max-height:34vh;margin:0 auto 18px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,0.18);}
+.g-cover{text-align:center;margin:0 0 48px;}
+.g-cover img{display:inline-block;width:100%;max-width:420px;height:auto;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,0.2);}
 </style>
 </head>
 <body class="locked">
 
 <div class="gate" id="gate">
 <div class="gate-box">
+<img class="gate-cover" src="/images/guided-cover-small.jpg" width="400" height="600" alt="Guided book cover">
 <h1>Guided</h1>
 <p>Manuscript preview.<br>Enter the password to read.</p>
 <input type="text" class="gate-input" id="gateName" placeholder="Your first name" autocomplete="given-name" style="margin-bottom:10px;">
@@ -283,6 +289,7 @@ body.locked .lt-panel{display:none !important;}
 
 <main class="reader" id="reader">
 <div class="chapter" id="ch1">
+<div class="g-cover"><img src="/images/guided-cover.jpg" width="800" height="1200" alt="Guided by Heather Lyn Wilson, book cover"></div>
 <h2 class="r-title">Chapter 1</h2>
 <h3 class="r-sub">GUIDE30: 24 DAYS UNTIL CONNECTION DAY.</h3>
 <p>The red notification sat in the corner of Mara’s vision.</p>

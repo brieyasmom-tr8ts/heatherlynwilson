@@ -499,6 +499,19 @@ def build_page(main_html, chapters):
     t = t[:old_gate.start()] + old_gate.group(1) + TITLE + old_gate.group(3) + \
         "Manuscript preview.<br>Enter the password to read." + old_gate.group(5) + t[old_gate.end():]
 
+    # 4b. The book cover (images/guided-cover*.jpg, from Heather's guided-cover.png): above the title on
+    # the password screen, and full size at the top of Chapter 1. It sits inside Chapter 1 rather than as
+    # its own page so chapter numbers, saved reading spots and notes don't move.
+    t = t.replace('<div class="gate-box">\n<h1>',
+                  '<div class="gate-box">\n<img class="gate-cover" src="/images/guided-cover-small.jpg" '
+                  'width="400" height="600" alt="Guided book cover">\n<h1>', 1)
+    ch1 = '<div class="chapter" id="ch1">\n<h2 class="r-title">'
+    if t.count(ch1) != 1 or 'class="gate-cover"' not in t:
+        raise SystemExit("Template changed: could not place the book cover")
+    t = t.replace(ch1, '<div class="chapter" id="ch1">\n<div class="g-cover"><img src="/images/guided-cover.jpg" '
+                  'width="800" height="1200" alt="Guided by Heather Lyn Wilson, book cover"></div>\n'
+                  '<h2 class="r-title">', 1)
+
     # 5. Its own storage, so the two books never share a reading spot or highlights.
     n_before = len(re.findall(r"bts_", t))
     t = re.sub(r"(['\"])bts_", r"\1gd_", t)
@@ -545,7 +558,13 @@ def build_page(main_html, chapters):
              ".chapter p.g-hand{font-size:1.25em;line-height:1.5;margin-bottom:6px;color:#2b3a55;}\n"
              ".chapter p.g-hand-a{font-family:'Caveat',cursive;}\n"
              ".chapter p.g-hand-b{font-family:'Indie Flower',cursive;font-size:1.1em;}\n"
-             ".chapter p.g-center{text-align:center;}\n")
+             ".chapter p.g-center{text-align:center;}\n"
+             ".gate{overflow-y:auto;}\n.gate-box{margin:auto;}\n"
+             ".gate-cover{display:block;width:auto;height:auto;max-width:200px;max-height:34vh;"
+             "margin:0 auto 18px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,0.18);}\n"
+             ".g-cover{text-align:center;margin:0 0 48px;}\n"
+             ".g-cover img{display:inline-block;width:100%;max-width:420px;height:auto;border-radius:8px;"
+             "box-shadow:0 6px 24px rgba(0,0,0,0.2);}\n")
     t = t.replace("</style>", style + "</style>", 1)
 
     header = ("<!-- Built by scripts/build_guided.py from manuscript.html. Do not edit by hand:\n"
