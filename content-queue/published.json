@@ -1,15 +1,6 @@
 {
   "posts": [
     {
-      "slug": "ecclesiastes-7-18",
-      "title": "Ecclesiastes 7:18",
-      "excerpt": "Trying to be too good, in the sense of trying to earn God's love, is its own kind of trap. It looks holy on the outside. But underneath, it is prideful. It is exhausting. It is performative.",
-      "publish_date": "2026-11-02",
-      "verse": "\"Pay attention to these instructions, for anyone who fears God will avoid both extremes.\"",
-      "verse_ref": "Ecclesiastes 7:18 (NLT)",
-      "description": "Solomon warns against two extremes \u2014 not just the obvious one. The performative kind of goodness is its own trap, and it gets talked about a lot less."
-    },
-    {
       "slug": "isaiah-7-3",
       "title": "Isaiah 7:3",
       "excerpt": "I did not know Isaiah had a son. That was the first thing that caught me. I have read Isaiah more than a few times, but I never really stopped to think about the fact that he was a dad.",
@@ -179,6 +170,15 @@
       "verse": "\"You should keep asking each other, 'What is the Lord's answer?' or 'What is the Lord saying?' But stop using this phrase, 'prophecy from the Lord.' For people are using it to give authority to their own ideas, turning upside down the words of our God, the living God, the Lord of Heaven's Armies.\"",
       "verse_ref": "Jeremiah 23:35-36 (NLT)",
       "description": "God tells them to stop saying 'prophecy from the Lord' when they are really giving authority to their own ideas. Putting His name on our own hopes is easier to do than we think."
+    },
+    {
+      "slug": "jeremiah-42-7",
+      "title": "Ten Days",
+      "excerpt": "Ten days can feel like an eternity in a hard situation. When you're scared, when decisions need to be made, waiting even a few hours for clarity feels impossible.",
+      "publish_date": "2026-12-18",
+      "verse": "\"Ten days later the Lord gave his reply to Jeremiah.\"",
+      "verse_ref": "Jeremiah 42:7 (NLT)",
+      "description": "The people came to Jeremiah in crisis and promised to obey whatever God said. He made them wait ten days before He answered."
     }
   ]
 }
