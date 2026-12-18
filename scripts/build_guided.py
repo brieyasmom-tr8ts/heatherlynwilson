@@ -64,6 +64,45 @@ LAYOUTS = [
 ]
 LAYOUT = LAYOUTS[-1][0]
 
+# How to leave notes (step 4c). The steps match the reader: selecting text inside a chapter shows an
+# "Add Note" button (at the bottom of the screen on touch devices), the note box has Save, and tapping
+# a highlight reopens its note.
+GATE_HINT = "While you read, you can leave Heather notes. Highlight any sentence and tap Add Note."
+NOTES_TIP_JS = r"""// How to leave notes: shown at the top of the reader until the reader taps Got it.
+function showNotesTip(){
+  if(localStorage.getItem('gd_notes_tip')==='1')return;
+  if(document.getElementById('notesTip'))return;
+  var reader=document.getElementById('reader');
+  if(!reader)return;
+  var tip=document.createElement('div');
+  tip.id='notesTip';
+  tip.className='notes-tip';
+  tip.innerHTML='<div class="notes-tip-title">How to leave Heather a note</div>'+
+    '<ol>'+
+    '<li><b>Highlight a sentence.</b> On a computer, click and drag across the words. On a phone or tablet, press and hold a word, then drag the little handles.</li>'+
+    '<li><b>Tap Add Note.</b> On a phone, the button shows at the bottom of the screen.</li>'+
+    '<li><b>Type what you think and tap Save.</b></li>'+
+    '</ol>'+
+    '<p>To change a note, tap the highlighted words. There\'s also a box at the end of each chapter for your thoughts on the whole chapter. Only Heather sees your notes.</p>'+
+    '<button type="button" id="notesTipBtn">Got it</button>';
+  reader.insertBefore(tip,reader.firstChild);
+  document.getElementById('notesTipBtn').addEventListener('click',function(){
+    localStorage.setItem('gd_notes_tip','1');
+    tip.remove();
+  });
+}
+"""
+NOTES_TIP_CSS = (".gate-hint{font-size:13px;color:#6b7280;font-family:'Inter',sans-serif;line-height:1.5;"
+                 "margin:16px 0 0;}\n"
+                 ".notes-tip{background:#faf6ef;border:1px solid #e5e0d5;border-left:4px solid #b85638;"
+                 "border-radius:8px;padding:16px 18px;margin:0 0 24px;font-family:'Inter',sans-serif;"
+                 "font-size:14px;line-height:1.55;color:#374151;}\n"
+                 ".notes-tip-title{font-weight:600;font-size:15px;color:#1f2937;margin-bottom:8px;}\n"
+                 ".notes-tip ol{margin:0 0 10px 20px;padding:0;}\n.notes-tip li{margin-bottom:6px;}\n"
+                 ".notes-tip p{margin:0 0 12px;font-size:13px;color:#4b5563;}\n"
+                 ".notes-tip button{padding:9px 18px;background:#b85638;color:#fff;border:none;border-radius:6px;"
+                 "font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}\n")
+
 HAND_A = "Caveat"
 HAND_B = "Indie Flower"
 
@@ -512,6 +551,17 @@ def build_page(main_html, chapters):
                   'width="800" height="1200" alt="Guided by Heather Lyn Wilson, book cover"></div>\n'
                   '<h2 class="r-title">', 1)
 
+    # 4c. How to leave notes, for test readers (Heather, Dec 18): one line on the password screen, and a
+    # tip card at the top of the reader the first time it opens on a device, until they tap Got it.
+    gate_err = '<div class="gate-err" id="gateErr">Wrong password. Try again.</div>'
+    if t.count(gate_err) != 1:
+        raise SystemExit("Template changed: password screen error line not found")
+    t = t.replace(gate_err, gate_err + '\n<p class="gate-hint">' + GATE_HINT + '</p>', 1)
+    if t.count("  showNameBar();\n") != 1 or t.count("\ngateBtn.addEventListener('click'") != 1:
+        raise SystemExit("Template changed: could not add the notes tip")
+    t = t.replace("  showNameBar();\n", "  showNameBar();\n  showNotesTip();\n", 1)
+    t = t.replace("\ngateBtn.addEventListener('click'", "\n" + NOTES_TIP_JS + "\ngateBtn.addEventListener('click'", 1)
+
     # 5. Its own storage, so the two books never share a reading spot or highlights.
     n_before = len(re.findall(r"bts_", t))
     t = re.sub(r"(['\"])bts_", r"\1gd_", t)
@@ -564,7 +614,7 @@ def build_page(main_html, chapters):
              "margin:0 auto 18px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,0.18);}\n"
              ".g-cover{text-align:center;margin:0 0 48px;}\n"
              ".g-cover img{display:inline-block;width:100%;max-width:420px;height:auto;border-radius:8px;"
-             "box-shadow:0 6px 24px rgba(0,0,0,0.2);}\n")
+             "box-shadow:0 6px 24px rgba(0,0,0,0.2);}\n") + NOTES_TIP_CSS
     t = t.replace("</style>", style + "</style>", 1)
 
     header = ("<!-- Built by scripts/build_guided.py from manuscript.html. Do not edit by hand:\n"
