@@ -228,6 +228,9 @@ body.locked .lt-panel{display:none !important;}
 .notes-tip ol{margin:0 0 10px 20px;padding:0;}
 .notes-tip li{margin-bottom:6px;}
 .notes-tip p{margin:0 0 12px;font-size:13px;color:#4b5563;}
+.gate-box p.gate-email-note{font-size:13px;color:#4b5563;margin:4px 0 6px;text-align:left;}
+.gate-box p.gate-email-kid{font-size:12px;color:#9ca3af;margin:0 0 12px;text-align:left;}
+.gate-box p.gate-email-err{font-size:13px;color:#ef4444;margin:0 0 12px;display:none;}
 .notes-tip button{padding:9px 18px;background:#b85638;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
 </style>
 </head>
@@ -239,6 +242,10 @@ body.locked .lt-panel{display:none !important;}
 <h1>Guided</h1>
 <p>Manuscript preview.<br>Enter the password to read.</p>
 <input type="text" class="gate-input" id="gateName" placeholder="Your first name" autocomplete="given-name" style="margin-bottom:10px;">
+<p class="gate-email-note">Want to hear when Guided comes out? Leave your email (optional).</p>
+<input type="email" class="gate-input" id="gateEmail" placeholder="Email (optional)" autocomplete="email" inputmode="email" style="margin-bottom:4px;">
+<p class="gate-email-kid">Under 13? Use a parent's email.</p>
+<p class="gate-email-err" id="gateEmailErr">That email doesn't look right. Fix it or leave it blank.</p>
 <input type="password" class="gate-input" id="gatePass" placeholder="Password" autocomplete="off">
 <button class="gate-btn" id="gateBtn">Read</button>
 <div class="gate-err" id="gateErr">Wrong password. Try again.</div>
@@ -4705,9 +4712,14 @@ gateBtn.addEventListener('click',async function(){
   var v=gatePass.value.trim();
   var nm=(document.getElementById('gateName').value||'').trim().slice(0,60);
   // Simple password check - hash compared client-side
+  var em=((document.getElementById('gateEmail')||{}).value||'').trim().slice(0,120);
+  var emErr=document.getElementById('gateEmailErr');
+  if(em&&!/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]+$/.test(em)){if(emErr)emErr.style.display='block';return;}
+  if(emErr)emErr.style.display='none';
   var hash=await sha256(v);
   if(hash===BTS_HASH){
     if(nm)localStorage.setItem('gd_reader',nm);
+    if(em)localStorage.setItem('gd_email',em);
     unlock();
   }
   else{gateErr.style.display='block';gatePass.value='';}
@@ -5293,7 +5305,7 @@ showChapter=function(idx){
     var idx=(typeof currentIdx==='number')?currentIdx:0;
     var ch=chapters[idx];
     var t=ch?ch.querySelector('.r-title'):null;
-    var body={pass_hash:BTS_HASH,book:'guided',rid:readerId(),reader:(localStorage.getItem('gd_reader')||'').trim(),
+    var body={pass_hash:BTS_HASH,book:'guided',rid:readerId(),email:(localStorage.getItem('gd_email')||'').trim(),reader:(localStorage.getItem('gd_reader')||'').trim(),
       chapter_idx:idx,chapter_id:ch?ch.id:'',chapter_title:t?t.textContent.trim():'',
       total:chapters.length,seconds:Math.round(pending),launch:inLaunch(),visit:firstBeat};
     return body;

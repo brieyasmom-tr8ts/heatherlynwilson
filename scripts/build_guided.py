@@ -92,6 +92,18 @@ function showNotesTip(){
   });
 }
 """
+# Optional email (step 4d).
+GATE_EMAIL_HTML = (
+    '<p class="gate-email-note">Want to hear when Guided comes out? Leave your email (optional).</p>\n'
+    '<input type="email" class="gate-input" id="gateEmail" placeholder="Email (optional)" autocomplete="email" '
+    'inputmode="email" style="margin-bottom:4px;">\n'
+    '<p class="gate-email-kid">Under 13? Use a parent\'s email.</p>\n'
+    '<p class="gate-email-err" id="gateEmailErr">That email doesn\'t look right. Fix it or leave it blank.</p>')
+GATE_EMAIL_CHECK_JS = (
+    "  var em=((document.getElementById('gateEmail')||{}).value||'').trim().slice(0,120);\n"
+    "  var emErr=document.getElementById('gateEmailErr');\n"
+    "  if(em&&!/^[^\\s@<>\"'`]+@[^\\s@<>\"'`]+\\.[^\\s@<>\"'`]+$/.test(em)){if(emErr)emErr.style.display='block';return;}\n"
+    "  if(emErr)emErr.style.display='none';\n")
 NOTES_TIP_CSS = (".gate-hint{font-size:13px;color:#6b7280;font-family:'Inter',sans-serif;line-height:1.5;"
                  "margin:16px 0 0;}\n"
                  ".notes-tip{background:#faf6ef;border:1px solid #e5e0d5;border-left:4px solid #b85638;"
@@ -100,6 +112,9 @@ NOTES_TIP_CSS = (".gate-hint{font-size:13px;color:#6b7280;font-family:'Inter',sa
                  ".notes-tip-title{font-weight:600;font-size:15px;color:#1f2937;margin-bottom:8px;}\n"
                  ".notes-tip ol{margin:0 0 10px 20px;padding:0;}\n.notes-tip li{margin-bottom:6px;}\n"
                  ".notes-tip p{margin:0 0 12px;font-size:13px;color:#4b5563;}\n"
+                 ".gate-box p.gate-email-note{font-size:13px;color:#4b5563;margin:4px 0 6px;text-align:left;}\n"
+                 ".gate-box p.gate-email-kid{font-size:12px;color:#9ca3af;margin:0 0 12px;text-align:left;}\n"
+                 ".gate-box p.gate-email-err{font-size:13px;color:#ef4444;margin:0 0 12px;display:none;}\n"
                  ".notes-tip button{padding:9px 18px;background:#b85638;color:#fff;border:none;border-radius:6px;"
                  "font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}\n")
 
@@ -561,6 +576,22 @@ def build_page(main_html, chapters):
         raise SystemExit("Template changed: could not add the notes tip")
     t = t.replace("  showNameBar();\n", "  showNameBar();\n  showNotesTip();\n", 1)
     t = t.replace("\ngateBtn.addEventListener('click'", "\n" + NOTES_TIP_JS + "\ngateBtn.addEventListener('click'", 1)
+
+    # 4d. Optional email on the password screen (Heather, Dec 18), so test readers can hear when the
+    # book comes out. Sign-in works with it blank. It is kept on the device (gd_email) and sent with the
+    # reading heartbeat, so it lands on that reader's row in admin, Who's Reading the Manuscript.
+    name_in = ('<input type="text" class="gate-input" id="gateName" placeholder="Your first name" '
+               'autocomplete="given-name" style="margin-bottom:10px;">')
+    beat = ("    var body={pass_hash:BTS_HASH,rid:readerId(),reader:(localStorage.getItem('bts_reader')||'').trim(),\n"
+            "      chapter_idx")
+    checks = [name_in, "  var hash=await sha256(v);\n", "    if(nm)localStorage.setItem('bts_reader',nm);\n", beat]
+    if any(t.count(s) != 1 for s in checks):
+        raise SystemExit("Template changed: could not add the email field")
+    t = t.replace(name_in, name_in + "\n" + GATE_EMAIL_HTML, 1)
+    t = t.replace("  var hash=await sha256(v);\n", GATE_EMAIL_CHECK_JS + "  var hash=await sha256(v);\n", 1)
+    t = t.replace("    if(nm)localStorage.setItem('bts_reader',nm);\n",
+                  "    if(nm)localStorage.setItem('bts_reader',nm);\n    if(em)localStorage.setItem('gd_email',em);\n", 1)
+    t = t.replace(beat, beat.replace("readerId(),", "readerId(),email:(localStorage.getItem('gd_email')||'').trim(),"), 1)
 
     # 5. Its own storage, so the two books never share a reading spot or highlights.
     n_before = len(re.findall(r"bts_", t))

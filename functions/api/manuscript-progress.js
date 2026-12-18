@@ -2,7 +2,7 @@
 // see who has opened the book and how far they got, even if they never left a
 // note. One row per reader device (the same private rid the notes use).
 //
-// POST { pass_hash, rid, reader, chapter_idx, chapter_id, chapter_title,
+// POST { pass_hash, rid, reader, email, chapter_idx, chapter_id, chapter_title,
 //        total, seconds, launch }                     - a heartbeat
 // GET  ?key=ADMIN_KEY                                  - every reader (admin),
 //                                                        each with their sittings
@@ -61,6 +61,9 @@ async function ensureTable(DB) {
   // one book. The column labels it; everything before October 2026 is
   // Built to Shine, which the default gives them.
   try { await DB.prepare("ALTER TABLE manuscript_readers ADD COLUMN book TEXT DEFAULT 'built-to-shine'").run(); } catch (e) {}
+  // Optional email a reader leaves on the Guided password screen (Dec 18, 2026),
+  // so Heather can tell test readers when the book comes out.
+  try { await DB.prepare("ALTER TABLE manuscript_readers ADD COLUMN email TEXT DEFAULT ''").run(); } catch (e) {}
 }
 
 function json(data, status = 200) {
@@ -79,6 +82,8 @@ export async function onRequestPost(context) {
   if (!RID_RE.test(rid)) return json({ error: "Missing reader id." }, 400);
 
   const reader = String(body.reader || "").trim().slice(0, 60);
+  let email = String(body.email || "").trim().slice(0, 120);
+  if (!/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]+$/.test(email)) email = "";
   const total = Math.max(1, Math.min(50, parseInt(body.total, 10) || 12));
   const idx = Math.max(0, Math.min(total - 1, parseInt(body.chapter_idx, 10) || 0));
   const chId = String(body.chapter_id || "").replace(/[^a-z0-9-]/gi, "").slice(0, 30);
@@ -102,14 +107,15 @@ export async function onRequestPost(context) {
   if (!row) {
     await env.DB.prepare(`
       INSERT INTO manuscript_readers (rid, reader, current_idx, current_title, furthest_idx, furthest_title,
-        total_sections, active_seconds, chapter_seconds, launch_tab, visits, book)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
-    `).bind(rid, reader, idx, title, idx, title, total, seconds, JSON.stringify(perChapter), launch, book).run();
+        total_sections, active_seconds, chapter_seconds, launch_tab, visits, book, email)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+    `).bind(rid, reader, idx, title, idx, title, total, seconds, JSON.stringify(perChapter), launch, book, email).run();
   } else {
     const further = idx > (row.furthest_idx || 0);
     await env.DB.prepare(`
       UPDATE manuscript_readers SET
         reader = CASE WHEN ? <> '' THEN ? ELSE reader END,
+        email = CASE WHEN ? <> '' THEN ? ELSE email END,
         last_seen = datetime('now'),
         current_idx = ?, current_title = ?,
         furthest_idx = CASE WHEN ? THEN ? ELSE furthest_idx END,
@@ -120,7 +126,7 @@ export async function onRequestPost(context) {
         launch_tab = MAX(launch_tab, ?),
         visits = visits + ?
       WHERE rid = ?
-    `).bind(reader, reader, idx, title, further ? 1 : 0, idx, further ? 1 : 0, title, total, seconds,
+    `).bind(reader, reader, email, email, idx, title, further ? 1 : 0, idx, further ? 1 : 0, title, total, seconds,
       JSON.stringify(perChapter), launch, newVisit, rid).run();
   }
   // The sitting this heartbeat belongs to. Chapters are kept in the order
@@ -152,7 +158,7 @@ export async function onRequestGet(context) {
   if (!key || key !== env.ADMIN_KEY) return json({ error: "Unauthorized" }, 401);
   await ensureTable(env.DB);
   const rows = (await env.DB.prepare(
-    "SELECT rid, COALESCE(book, 'built-to-shine') AS book, reader, first_seen, last_seen, current_idx, current_title, furthest_idx, furthest_title, total_sections, active_seconds, chapter_seconds, launch_tab, visits FROM manuscript_readers ORDER BY last_seen DESC"
+    "SELECT rid, COALESCE(book, 'built-to-shine') AS book, reader, COALESCE(email, '') AS email, first_seen, last_seen, current_idx, current_title, furthest_idx, furthest_title, total_sections, active_seconds, chapter_seconds, launch_tab, visits FROM manuscript_readers ORDER BY last_seen DESC"
   ).all()).results || [];
   const sits = (await env.DB.prepare(
     "SELECT rid, started_at, last_at, active_seconds, chapters FROM manuscript_sittings ORDER BY started_at DESC"

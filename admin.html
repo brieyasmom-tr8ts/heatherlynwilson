@@ -3972,6 +3972,7 @@ function renderMsReaders() {
       }).join('') + '</tbody></table>' : '<div style="margin-top:6px;color:#9ca3af;">No sittings recorded yet.</div>';
     var name = r.reader ? escapeHtml(r.reader) : '<span style="color:#9ca3af;">No name given</span>';
     if (names[(r.reader || '').toLowerCase()] > 1) name += ' <span style="color:#9ca3af;font-size:11px;">(device ' + escapeHtml(r.device || '') + ')</span>';
+    if (r.email) name += '<div style="font-weight:400;font-size:12px;color:#6b7280;margin-top:2px;"><a href="mailto:' + escapeHtml(r.email).replace(/"/g, '&quot;') + '" style="color:#6b7280;">' + escapeHtml(r.email) + '</a></div>';
     var detailId = 'msr-' + i;
     return '<tr style="border-top:1px solid #f3f4f6;">' +
       '<td style="padding:10px 8px;font-weight:600;">' + name + (r.launch_tab ? ' <span title="Opened the Launch Team tab" style="font-size:11px;color:#b85638;">&#9733; launch tab</span>' : '') + '</td>' +
