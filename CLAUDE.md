@@ -120,7 +120,7 @@ heatherlynwilson/
 ├── admin.html              # HeatherLyn Dashboard (admin, noindex)
 ├── admin-emails.html       # Challenge email editor (admin)
 ├── manuscript.html         # Password-protected book reader for launch team (noindex)
-├── guided.html             # Reader for the novel Guided (v103, 39 chapters), built by scripts/build_guided.py (noindex)
+├── guided.html             # Reader for the novel Guided (v105, 39 chapters), built by scripts/build_guided.py (noindex)
 ├── content-queue/          # Queued blog posts (auto-publish MWF)
 │   └── schedule.json       # Publish schedule (skip in publish script)
 ├── functions/api/          # Cloudflare Pages Functions (API endpoints)
