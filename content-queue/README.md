@@ -8,8 +8,8 @@ the file from this folder.
 
 `reserved.json` lists dates Heather is keeping for herself. A post must not
 be scheduled on one; `scripts/check_site.py` fails the build if it is.
-Christmas week 2026 (21, 23 and 25 December) is reserved for her own
-Christmas posts.
+Christmas Day 2026 (25 December) is reserved because Heather is skipping
+that Friday. Her Christmas posts are queued for 21 and 23 December.
 
 Posts in this folder are NOT live on the site. They are plain data files,
 not pages, so nothing links to them until they publish.

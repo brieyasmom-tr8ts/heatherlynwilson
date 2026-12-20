@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "slug": "the-gifts-we-dont-notice",
+      "publish_date": "2026-12-21",
+      "title": "The Gifts We Don't Notice",
+      "excerpt": "They're easy to miss because they don't sparkle, and I think they might be the ones God is asking from us.",
+      "description": "Everybody knows gold, frankincense and myrrh. The stable, the shepherds' telling and the wise men's road home are gifts we can still give Jesus this year."
+    },
+    {
+      "slug": "back-to-the-sheep",
+      "publish_date": "2026-12-23",
+      "title": "Back to the Sheep",
+      "excerpt": "They saw the Savior of the world, and then they went back to the sheep.",
+      "description": "The shepherds saw the Savior of the world and then went back to work. Christmas isn't an escape from ordinary life. It's something we carry back into it."
+    },
+    {
       "slug": "lamentations-3-20-26",
       "publish_date": "2026-12-28",
       "title": "Even This Morning",

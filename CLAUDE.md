@@ -735,13 +735,13 @@ more than the deliberate ones.
 `content-queue/reserved.json` lists date ranges she is keeping for herself.
 `scripts/check_site.py` fails the build if a queued post lands on one.
 
-**Christmas week 2026 (21, 23 and 25 December) is reserved.** She is writing
-her own Christmas posts for those three slots. The regular walk through the
-Bible books resumes after.
+**Christmas week 2026:** her Christmas posts are queued for 21 December (The
+Gifts We Don't Notice) and 23 December (Back to the Sheep). She is skipping
+Friday 25 December, so that day stays reserved (Heather, December 20, 2026).
+The regular walk through the Bible books resumes on 28 December.
 
-**Whenever she asks to add or schedule blog posts, ask about the Christmas
-posts before filling any December slots.** She asked for this reminder on
-19 September 2026.
+The September 19, 2026 reminder to ask about the Christmas posts first is
+done: both are scheduled.
 
 ### Blog page sorting
 
@@ -1210,5 +1210,5 @@ stays accurate. No secrets or credentials in that file, ever - it is public.
   built. Build what she asked for, and flag anything that does not fit, plainly, so she
   can decide.
 - **She writes the blog posts, Claude schedules them.** Never write one for
-  her unless she asks. When she asks to add blogs, ask about the reserved
-  Christmas posts first (see Scheduled Blog Publishing)
+  her unless she asks. Christmas 2026 posts are already
+  scheduled (see Scheduled Blog Publishing)
