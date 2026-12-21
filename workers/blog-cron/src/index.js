@@ -2597,7 +2597,11 @@ async function hmacHex(secret, message) {
 const CHALLENGE_CONFIGS = [
   { id: "july-2026", total: 31, official: "2026-07-01", hash: "", invite: SITE + "/challenge", footer: "the Bible Challenge" },
   { id: "august-james-2026", total: 31, official: "2026-08-01", hash: "#august-james-2026", invite: SITE + "/challenge-james", footer: "the One Book Deep challenge", contentUrl: SITE + "/challenge/emails-james-prayer.json" },
-  { id: "obd-first-peter", total: 28, official: "2027-02-01", hash: "#obd-first-peter", invite: SITE + "/challenge-first-peter", footer: "the One Book Deep challenge", contentUrl: SITE + "/challenge/emails-first-peter.json" },
+  // 1 Peter runs 28 days for a February start and 31 for any other month
+  // (Heather, December 15, 2026). Each reader's own
+  // length comes from firstPeterDays(start). total here is the February launch
+  // length, matching the registry. Content is chosen per reader below.
+  { id: "obd-first-peter", total: 28, official: "2027-02-01", hash: "#obd-first-peter", invite: SITE + "/challenge-first-peter", footer: "the One Book Deep challenge" },
   { id: "september-beatitudes-2026", total: 30, official: "2026-09-01", hash: "#september-beatitudes-2026", invite: SITE + "/challenge-beatitudes", footer: "the Hide It In Your Heart challenge", contentUrl: SITE + "/challenge/emails-beatitudes.json" },
   { id: "october-proverbs-2026", total: 31, official: "2026-10-01", hash: "#october-proverbs-2026", invite: SITE + "/challenge-proverbs", footer: "the Around the Table challenge", contentUrl: SITE + "/challenge/emails-proverbs.json" },
   { id: "november-thanks-2026", total: 30, official: "2026-11-01", hash: "#november-thanks-2026", invite: SITE + "/challenge-thanks", footer: "the Give Thanks challenge" },
@@ -2617,6 +2621,17 @@ async function fetchJsonSafe(url) {
 // Email content lives in the challenge_emails D1 table (editable by Heather
 // from the admin page). Returns {day: row} or null if the plan is not seeded,
 // in which case callers fall back to the packaged content.
+// 1 Peter (Living Hope): 28 days when the reader starts in February, 31 in any
+// other month. A restart goes by its new start date. Plan "first-peter-28" is
+// the February version (Days 12, 16 and 25 of the 31 left out); "first-peter"
+// is the 31-day version.
+function firstPeterDays(startIso) {
+  return String(startIso || "").slice(5, 7) === "02" ? 28 : 31;
+}
+function firstPeterPlan(startIso) {
+  return firstPeterDays(startIso) === 28 ? "first-peter-28" : "first-peter";
+}
+
 async function loadPlanEmailMap(env, plan) {
   try {
     const q = await env.DB.prepare(
@@ -2835,7 +2850,12 @@ async function sendOneChallenge(env, cfg, todayDate, optouts) {
   } else if (cfg.id === "august-james-2026") {
     dbMap = await loadPlanEmailMap(env, "james");
   } else if (cfg.id === "obd-first-peter") {
-    dbMap = await loadPlanEmailMap(env, "first-peter");
+    // Both lengths load once; each reader gets theirs by start month. The
+    // packaged files are the fallback if a plan has no rows.
+    for (const [p, file] of [["first-peter", "emails-first-peter-31.json"], ["first-peter-28", "emails-first-peter.json"]]) {
+      db90[p] = await loadPlanEmailMap(env, p);
+      if (!db90[p]) fb90[p] = await fetchJsonSafe(SITE + "/challenge/" + file);
+    }
   } else if (cfg.id === "september-beatitudes-2026") {
     dbMap = await loadPlanEmailMap(env, "beatitudes");
     // Loaded once for the whole run: the daily card caption quotes each
@@ -2889,7 +2909,7 @@ async function sendOneChallenge(env, cfg, todayDate, optouts) {
       const diffMs = todayDate - userStart;
       const personalDay = diffMs < 0 ? 0 : Math.floor(diffMs / 86400000) + 1;
       const is90 = String(user.track || "").endsWith("-90");
-      const userTotal = is90 ? 90 : cfg.total;
+      const userTotal = is90 ? 90 : (cfg.id === "obd-first-peter" ? firstPeterDays(startStr) : cfg.total);
       if (personalDay < 1 || personalDay > userTotal) return;
       // The 3-month plans get one email at the start of each week, not daily
       if (is90 && (personalDay - 1) % 7 !== 0) return;
@@ -3020,13 +3040,14 @@ async function sendOneChallenge(env, cfg, todayDate, optouts) {
         const eyebrow = d.prayer_focus ? ("Prayer focus: " + d.prayer_focus) : "Today's reading";
         htmlContent = buildChallengeEmail({ dayNum: personalDay, total: cfg.total, eyebrow, heading, body, dashboardUrl, communityCount, invite: cfg.invite, footer: cfg.footer, unsubUrl, groupBlock, nextBlock });
       } else if (cfg.id === "obd-first-peter") {
-        const d = (dbMap && dbMap[personalDay]) || (content && content[personalDay - 1]);
+        const fpPlan = firstPeterPlan(startStr);
+        const d = (db90[fpPlan] && db90[fpPlan][personalDay]) || (fb90[fpPlan] && fb90[fpPlan][personalDay - 1]);
         if (!d) return;
         subject = d.subject || ("Day " + personalDay + ": 1 Peter");
         let body = d.body.replace("Good morning!", `Good morning, ${name}!`);
         const heading = d.reading || "1 Peter 1-5";
         const eyebrow = d.prayer_focus ? ("Today's hope: " + d.prayer_focus) : "Today's reading";
-        htmlContent = buildChallengeEmail({ dayNum: personalDay, total: cfg.total, eyebrow, heading, body, dashboardUrl, communityCount, invite: cfg.invite, footer: cfg.footer, unsubUrl, groupBlock, nextBlock });
+        htmlContent = buildChallengeEmail({ dayNum: personalDay, total: userTotal, eyebrow, heading, body, dashboardUrl, communityCount, invite: cfg.invite, footer: cfg.footer, unsubUrl, groupBlock, nextBlock });
       } else if (cfg.id === "september-beatitudes-2026") {
         const d = (dbMap && dbMap[personalDay]) || (content && content[personalDay - 1]);
         if (!d) return;
@@ -3910,8 +3931,8 @@ async function sendStreakSaver(env) {
     if (!email) continue;
     if (challengeEmailStopped(optouts, email, challenge)) continue;
 
-    const total = String(s.track || "").endsWith("-90") ? 90 : (FOLLOWUP_TOTALS[challenge] || 31);
     const startStr = s.personal_start_date || FOLLOWUP_OFFICIALS[challenge] || easternDate;
+    const total = String(s.track || "").endsWith("-90") ? 90 : (challenge === "obd-first-peter" ? firstPeterDays(startStr) : (FOLLOWUP_TOTALS[challenge] || 31));
     const start = new Date(startStr + "T00:00:00");
     const day = Math.floor((todayDate - start) / 86400000) + 1;
     if (day < 4 || day > total) continue; // a 3-day streak needs at least day 4
@@ -4001,8 +4022,8 @@ async function sendComebackNote(env) {
     if (!email) continue;
     if (challengeEmailStopped(optouts, email, challenge)) continue;
 
-    const total = String(s.track || "").endsWith("-90") ? 90 : (FOLLOWUP_TOTALS[challenge] || 31);
     const startStr = s.personal_start_date || FOLLOWUP_OFFICIALS[challenge] || easternDate;
+    const total = String(s.track || "").endsWith("-90") ? 90 : (challenge === "obd-first-peter" ? firstPeterDays(startStr) : (FOLLOWUP_TOTALS[challenge] || 31));
     const start = new Date(startStr + "T00:00:00");
     const day = Math.floor((todayDate - start) / 86400000) + 1;
     if (day < 8 || day > total) continue; // still mid-challenge, past week one
@@ -4761,8 +4782,8 @@ async function sendFollowUpEmails(env) {
     let name = "friend";
     for (const s of signups) {
       if (s.name) name = s.name;
-      const total = String(s.track || "").endsWith("-90") ? 90 : (FOLLOWUP_TOTALS[s.challenge] || 31);
       const startStr = s.personal_start_date || FOLLOWUP_OFFICIALS[s.challenge] || easternDate;
+      const total = String(s.track || "").endsWith("-90") ? 90 : (s.challenge === "obd-first-peter" ? firstPeterDays(startStr) : (FOLLOWUP_TOTALS[s.challenge] || 31));
       const start = new Date(startStr + "T00:00:00");
       const day = Math.floor((todayDate - start) / 86400000) + 1;
       const sinceEnd = day - total;

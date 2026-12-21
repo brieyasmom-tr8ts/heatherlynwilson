@@ -236,9 +236,13 @@ export async function onRequestPost(context) {
 
   const registry = await loadRegistry(context);
   const track = signup.track || "";
-  const total = planTotal(registry, challenge, track);
   const today = easternToday();
   const startNow = signup.personal_start_date || officialStart(registry, challenge) || today;
+  // 1 Peter runs 28 days for a February start and 31 for any other month
+  // (Heather, December 15, 2026), so its length comes from the start date.
+  const total = challenge === "obd-first-peter"
+    ? (String(startNow).slice(5, 7) === "02" ? 28 : 31)
+    : planTotal(registry, challenge, track);
 
   // The archive this reader can act on: one set aside now, or one they have
   // already picked back up from a later day, on a date still to come. Until

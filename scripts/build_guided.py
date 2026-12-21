@@ -64,6 +64,60 @@ LAYOUTS = [
 ]
 LAYOUT = LAYOUTS[-1][0]
 
+# How to leave notes (step 4c). The steps match the reader: selecting text inside a chapter shows an
+# "Add Note" button (at the bottom of the screen on touch devices), the note box has Save, and tapping
+# a highlight reopens its note.
+GATE_HINT = "While you read, you can leave Heather notes. Highlight any sentence and tap Add Note."
+NOTES_TIP_JS = r"""// How to leave notes: shown at the top of the reader until the reader taps Got it.
+function showNotesTip(){
+  if(localStorage.getItem('gd_notes_tip')==='1')return;
+  if(document.getElementById('notesTip'))return;
+  var reader=document.getElementById('reader');
+  if(!reader)return;
+  var tip=document.createElement('div');
+  tip.id='notesTip';
+  tip.className='notes-tip';
+  tip.innerHTML='<div class="notes-tip-title">How to leave Heather a note</div>'+
+    '<ol>'+
+    '<li><b>Highlight a sentence.</b> On a computer, click and drag across the words. On a phone or tablet, press and hold a word, then drag the little handles.</li>'+
+    '<li><b>Tap Add Note.</b> On a phone, the button shows at the bottom of the screen.</li>'+
+    '<li><b>Type what you think and tap Save.</b></li>'+
+    '</ol>'+
+    '<p>To change a note, tap the highlighted words. There\'s also a box at the end of each chapter for your thoughts on the whole chapter. Only Heather sees your notes.</p>'+
+    '<button type="button" id="notesTipBtn">Got it</button>';
+  reader.insertBefore(tip,reader.firstChild);
+  document.getElementById('notesTipBtn').addEventListener('click',function(){
+    localStorage.setItem('gd_notes_tip','1');
+    tip.remove();
+  });
+}
+"""
+# Optional email (step 4d).
+GATE_EMAIL_HTML = (
+    '<p class="gate-email-note">Want to hear when Guided comes out? Leave your email (optional).</p>\n'
+    '<input type="email" class="gate-input" id="gateEmail" placeholder="Email (optional)" autocomplete="email" '
+    'inputmode="email" style="margin-bottom:4px;">\n'
+    '<p class="gate-email-kid">Under 13? Use a parent\'s email.</p>\n'
+    '<p class="gate-email-err" id="gateEmailErr">That email doesn\'t look right. Fix it or leave it blank.</p>')
+GATE_EMAIL_CHECK_JS = (
+    "  var em=((document.getElementById('gateEmail')||{}).value||'').trim().slice(0,120);\n"
+    "  var emErr=document.getElementById('gateEmailErr');\n"
+    "  if(em&&!/^[^\\s@<>\"'`]+@[^\\s@<>\"'`]+\\.[^\\s@<>\"'`]+$/.test(em)){if(emErr)emErr.style.display='block';return;}\n"
+    "  if(emErr)emErr.style.display='none';\n")
+NOTES_TIP_CSS = (".gate-hint{font-size:13px;color:#6b7280;font-family:'Inter',sans-serif;line-height:1.5;"
+                 "margin:16px 0 0;}\n"
+                 ".notes-tip{background:#faf6ef;border:1px solid #e5e0d5;border-left:4px solid #b85638;"
+                 "border-radius:8px;padding:16px 18px;margin:0 0 24px;font-family:'Inter',sans-serif;"
+                 "font-size:14px;line-height:1.55;color:#374151;}\n"
+                 ".notes-tip-title{font-weight:600;font-size:15px;color:#1f2937;margin-bottom:8px;}\n"
+                 ".notes-tip ol{margin:0 0 10px 20px;padding:0;}\n.notes-tip li{margin-bottom:6px;}\n"
+                 ".notes-tip p{margin:0 0 12px;font-size:13px;color:#4b5563;}\n"
+                 ".gate-box p.gate-email-note{font-size:13px;color:#4b5563;margin:4px 0 6px;text-align:left;}\n"
+                 ".gate-box p.gate-email-kid{font-size:12px;color:#9ca3af;margin:0 0 12px;text-align:left;}\n"
+                 ".gate-box p.gate-email-err{font-size:13px;color:#ef4444;margin:0 0 12px;display:none;}\n"
+                 ".notes-tip button{padding:9px 18px;background:#b85638;color:#fff;border:none;border-radius:6px;"
+                 "font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}\n")
+
 HAND_A = "Caveat"
 HAND_B = "Indie Flower"
 
@@ -499,6 +553,46 @@ def build_page(main_html, chapters):
     t = t[:old_gate.start()] + old_gate.group(1) + TITLE + old_gate.group(3) + \
         "Manuscript preview.<br>Enter the password to read." + old_gate.group(5) + t[old_gate.end():]
 
+    # 4b. The book cover (images/guided-cover*.jpg, from Heather's guided-cover.png): above the title on
+    # the password screen, and full size at the top of Chapter 1. It sits inside Chapter 1 rather than as
+    # its own page so chapter numbers, saved reading spots and notes don't move.
+    t = t.replace('<div class="gate-box">\n<h1>',
+                  '<div class="gate-box">\n<img class="gate-cover" src="/images/guided-cover-small.jpg" '
+                  'width="400" height="600" alt="Guided book cover">\n<h1>', 1)
+    ch1 = '<div class="chapter" id="ch1">\n<h2 class="r-title">'
+    if t.count(ch1) != 1 or 'class="gate-cover"' not in t:
+        raise SystemExit("Template changed: could not place the book cover")
+    t = t.replace(ch1, '<div class="chapter" id="ch1">\n<div class="g-cover"><img src="/images/guided-cover.jpg" '
+                  'width="800" height="1200" alt="Guided by Heather Lyn Wilson, book cover"></div>\n'
+                  '<h2 class="r-title">', 1)
+
+    # 4c. How to leave notes, for test readers (Heather, Dec 18): one line on the password screen, and a
+    # tip card at the top of the reader the first time it opens on a device, until they tap Got it.
+    gate_err = '<div class="gate-err" id="gateErr">Wrong password. Try again.</div>'
+    if t.count(gate_err) != 1:
+        raise SystemExit("Template changed: password screen error line not found")
+    t = t.replace(gate_err, gate_err + '\n<p class="gate-hint">' + GATE_HINT + '</p>', 1)
+    if t.count("  showNameBar();\n") != 1 or t.count("\ngateBtn.addEventListener('click'") != 1:
+        raise SystemExit("Template changed: could not add the notes tip")
+    t = t.replace("  showNameBar();\n", "  showNameBar();\n  showNotesTip();\n", 1)
+    t = t.replace("\ngateBtn.addEventListener('click'", "\n" + NOTES_TIP_JS + "\ngateBtn.addEventListener('click'", 1)
+
+    # 4d. Optional email on the password screen (Heather, Dec 18), so test readers can hear when the
+    # book comes out. Sign-in works with it blank. It is kept on the device (gd_email) and sent with the
+    # reading heartbeat, so it lands on that reader's row in admin, Who's Reading the Manuscript.
+    name_in = ('<input type="text" class="gate-input" id="gateName" placeholder="Your first name" '
+               'autocomplete="given-name" style="margin-bottom:10px;">')
+    beat = ("    var body={pass_hash:BTS_HASH,rid:readerId(),reader:(localStorage.getItem('bts_reader')||'').trim(),\n"
+            "      chapter_idx")
+    checks = [name_in, "  var hash=await sha256(v);\n", "    if(nm)localStorage.setItem('bts_reader',nm);\n", beat]
+    if any(t.count(s) != 1 for s in checks):
+        raise SystemExit("Template changed: could not add the email field")
+    t = t.replace(name_in, name_in + "\n" + GATE_EMAIL_HTML, 1)
+    t = t.replace("  var hash=await sha256(v);\n", GATE_EMAIL_CHECK_JS + "  var hash=await sha256(v);\n", 1)
+    t = t.replace("    if(nm)localStorage.setItem('bts_reader',nm);\n",
+                  "    if(nm)localStorage.setItem('bts_reader',nm);\n    if(em)localStorage.setItem('gd_email',em);\n", 1)
+    t = t.replace(beat, beat.replace("readerId(),", "readerId(),email:(localStorage.getItem('gd_email')||'').trim(),"), 1)
+
     # 5. Its own storage, so the two books never share a reading spot or highlights.
     n_before = len(re.findall(r"bts_", t))
     t = re.sub(r"(['\"])bts_", r"\1gd_", t)
@@ -545,7 +639,13 @@ def build_page(main_html, chapters):
              ".chapter p.g-hand{font-size:1.25em;line-height:1.5;margin-bottom:6px;color:#2b3a55;}\n"
              ".chapter p.g-hand-a{font-family:'Caveat',cursive;}\n"
              ".chapter p.g-hand-b{font-family:'Indie Flower',cursive;font-size:1.1em;}\n"
-             ".chapter p.g-center{text-align:center;}\n")
+             ".chapter p.g-center{text-align:center;}\n"
+             ".gate{overflow-y:auto;}\n.gate-box{margin:auto;}\n"
+             ".gate-cover{display:block;width:auto;height:auto;max-width:200px;max-height:34vh;"
+             "margin:0 auto 18px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,0.18);}\n"
+             ".g-cover{text-align:center;margin:0 0 48px;}\n"
+             ".g-cover img{display:inline-block;width:100%;max-width:420px;height:auto;border-radius:8px;"
+             "box-shadow:0 6px 24px rgba(0,0,0,0.2);}\n") + NOTES_TIP_CSS
     t = t.replace("</style>", style + "</style>", 1)
 
     header = ("<!-- Built by scripts/build_guided.py from manuscript.html. Do not edit by hand:\n"

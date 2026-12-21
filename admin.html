@@ -1095,10 +1095,18 @@ function tryLogin() {
   loadAll();
 }
 
+// Status of the password check (/api/challenge-admin). Before this fix a wrong password
+// still opened the dashboard, because some loaders count a refused request as loaded,
+// so the page showed all zeros instead of "Wrong password" (Heather, November 20, 2026:
+// Marigold saw zeros). A 401 here now always means the password was wrong.
+var adminAuthStatus = 0;
+
 function loadAll() {
+  adminAuthStatus = 0;
   Promise.allSettled([loadChallenge(), loadSubscribers(), loadStats(), loadChallengeStats(), loadDownloads(), loadLaunchTeam(), loadEmailStats(), loadManuscriptNotes(), loadLtKit(), loadMsReaders(), loadBookOrders(), loadFbSchedule(), loadGiftPosts(), loadFavClicks(), loadEmailTile()])
     .then(function(results) {
       var anySuccess = results.some(function(r) { return r.status === 'fulfilled' && r.value === true; });
+      if (adminAuthStatus === 401) anySuccess = false;
       if (anySuccess) {
         document.getElementById('loadingScreen').style.display = 'none';
         document.getElementById('loginScreen').style.display = 'none';
@@ -1156,7 +1164,7 @@ function loadChallenge() {
   var b = rangeBounds();
   var from = dateRange === 'all' ? '2000-01-01' : b.from;
   return fetch('/api/challenge-admin?key=' + encodeURIComponent(adminKey) + '&from=' + from + '&to=' + b.to)
-    .then(function(r) { if (r.status === 401) return false; return r.json(); })
+    .then(function(r) { adminAuthStatus = r.status; if (r.status === 401) return false; return r.json(); })
     .then(function(data) { if (data === false) return false; challengeData = data; return true; })
     .catch(function() { return true; });
 }
@@ -3964,6 +3972,7 @@ function renderMsReaders() {
       }).join('') + '</tbody></table>' : '<div style="margin-top:6px;color:#9ca3af;">No sittings recorded yet.</div>';
     var name = r.reader ? escapeHtml(r.reader) : '<span style="color:#9ca3af;">No name given</span>';
     if (names[(r.reader || '').toLowerCase()] > 1) name += ' <span style="color:#9ca3af;font-size:11px;">(device ' + escapeHtml(r.device || '') + ')</span>';
+    if (r.email) name += '<div style="font-weight:400;font-size:12px;color:#6b7280;margin-top:2px;"><a href="mailto:' + escapeHtml(r.email).replace(/"/g, '&quot;') + '" style="color:#6b7280;">' + escapeHtml(r.email) + '</a></div>';
     var detailId = 'msr-' + i;
     return '<tr style="border-top:1px solid #f3f4f6;">' +
       '<td style="padding:10px 8px;font-weight:600;">' + name + (r.launch_tab ? ' <span title="Opened the Launch Team tab" style="font-size:11px;color:#b85638;">&#9733; launch tab</span>' : '') + '</td>' +

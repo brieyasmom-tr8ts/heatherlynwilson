@@ -1,25 +1,11 @@
 {
   "posts": [
     {
-      "slug": "jeremiah-23-18",
-      "publish_date": "2026-12-14",
-      "title": "Have Any of Them Listened",
-      "excerpt": "A different kind of false prophet than Jeremiah was dealing with, but the root is the same. Speaking for God without ever standing before God.",
-      "description": "Jeremiah stops mid-rebuke to ask whether any of the prophets had actually been in God's presence. It is an easier question to dodge now than it has ever been."
-    },
-    {
-      "slug": "jeremiah-23-35-36",
-      "publish_date": "2026-12-16",
-      "title": "Careful With His Name",
-      "excerpt": "Because my emotions and feelings had lied to me. What I thought was a clear word from the Lord turned out to be my own hopes wearing a spiritual label.",
-      "description": "God tells them to stop saying 'prophecy from the Lord' when they are really giving authority to their own ideas. Putting His name on our own hopes is easier to do than we think."
-    },
-    {
-      "slug": "jeremiah-42-7",
-      "publish_date": "2026-12-18",
-      "title": "Ten Days",
-      "excerpt": "Ten days can feel like an eternity in a hard situation. When you're scared, when decisions need to be made, waiting even a few hours for clarity feels impossible.",
-      "description": "The people came to Jeremiah in crisis and promised to obey whatever God said. He made them wait ten days before He answered."
+      "slug": "back-to-the-sheep",
+      "publish_date": "2026-12-23",
+      "title": "Back to the Sheep",
+      "excerpt": "They saw the Savior of the world, and then they went back to the sheep.",
+      "description": "The shepherds saw the Savior of the world and then went back to work. Christmas isn't an escape from ordinary life. It's something we carry back into it."
     },
     {
       "slug": "lamentations-3-20-26",
@@ -104,6 +90,69 @@
       "title": "He Knows Your Evening Too",
       "excerpt": "Ezekiel didn't get a timeline. He just kept walking in obedience, and then one evening God moved. He had the timing of the whole thing in His hand the entire time.",
       "description": "Ezekiel lived mostly silent for years, then God gave him his voice back the night before the news arrived. God has the timing of the whole thing in His hand."
+    },
+    {
+      "slug": "ezekiel-36-17",
+      "publish_date": "2027-01-25",
+      "title": "Not Just Sinful",
+      "excerpt": "God says that's what Israel's way of living looked like to Him. Not just sinful. Unclean, in a way that didn't belong anywhere near Him.",
+      "description": "Before God tells Israel He's bringing them home, He explains why they were scattered, and the picture He uses is not a pretty one."
+    },
+    {
+      "slug": "ezekiel-38-23",
+      "publish_date": "2027-01-27",
+      "title": "Every Knee Will Bow",
+      "excerpt": "One day that's going to change, because God is going to make Himself known and nobody will be able to miss it.",
+      "description": "God says all the nations of the world will know He's the Lord, including the ones who came to fight against His people. Am I living now like I already know it?"
+    },
+    {
+      "slug": "ezekiel-44-19",
+      "publish_date": "2027-01-29",
+      "title": "Too Holy to Touch",
+      "excerpt": "God's holiness isn't a mild thing. It's powerful, and it isn't to be handled casually.",
+      "description": "The priests in Ezekiel had to change clothes so their holiness wouldn't put anyone in danger. Because of Jesus, we can come near."
+    },
+    {
+      "slug": "ezekiel-46-1",
+      "publish_date": "2027-02-01",
+      "title": "Open on the Sabbath",
+      "excerpt": "God still sets aside time for us to meet with Him, and it's easy to let the workdays crowd it out.",
+      "description": "In Ezekiel's temple vision, the inner east gate stays shut all week and opens on the Sabbath. God built rest and worship right into the calendar."
+    },
+    {
+      "slug": "ezekiel-46-3",
+      "publish_date": "2027-02-03",
+      "title": "A Call to All",
+      "excerpt": "You don't need a title or a microphone to bow down and worship Him.",
+      "description": "The common people came to the temple gate on the Sabbath and worshiped the Lord too. Worship isn't only for the people on the stage."
+    },
+    {
+      "slug": "daniel-2-14",
+      "publish_date": "2027-02-05",
+      "title": "His First Move",
+      "excerpt": "Daniel didn't go into self-preservation or get defensive. He turned to the God he knew could take care of him.",
+      "description": "When the king's guard came to kill him, Daniel didn't panic or argue. He asked for time and turned to the God he knew could take care of him."
+    },
+    {
+      "slug": "daniel-2-30",
+      "publish_date": "2027-02-08",
+      "title": "Not Because I'm Wiser",
+      "excerpt": "The good things people see in me aren't proof that I'm wiser than anyone else. They're God's favor, and I want to remember to say so.",
+      "description": "Standing before the most powerful man in the world, Daniel made sure the king knew where the answer came from before he said a word about the dream."
+    },
+    {
+      "slug": "daniel-2-49",
+      "publish_date": "2027-02-10",
+      "title": "Bring Them Along",
+      "excerpt": "God kept showing Daniel favor, and Daniel kept making room for others.",
+      "description": "When Nebuchadnezzar promoted Daniel, Daniel didn't keep it to himself. He asked the king to give his friends positions too."
+    },
+    {
+      "slug": "daniel-3-27",
+      "publish_date": "2027-02-12",
+      "title": "Without the Smell",
+      "excerpt": "I don't think God only wants to bring us through the fire. He wants us to come out without the smell.",
+      "description": "Shadrach, Meshach and Abednego walked out of a blazing furnace, and nobody could smell where they'd been."
     }
   ]
 }

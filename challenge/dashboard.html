@@ -516,7 +516,7 @@
 <div class="hero-stats">
 <div class="hero-stat"><span class="stat-num" id="jHeroStreak">0</span><span class="stat-label">Day streak</span></div>
 <div class="hero-stat"><span class="stat-num" id="jHeroTotal">0</span><span class="stat-label">Days done</span></div>
-<div class="hero-stat"><span class="stat-num" id="jHeroDay">1</span><span class="stat-label">of 31</span></div>
+<div class="hero-stat"><span class="stat-num" id="jHeroDay">1</span><span class="stat-label" id="jHeroDayOf">of 31</span></div>
 </div>
 <p style="margin:10px 0 0;"><a href="#" onclick="scrollToStartFix(obdCh()); return false;" style="font-size:12px;color:rgba(255,255,255,0.85);text-decoration:underline;">Wrong start date? Change it</a>
 <a href="#" id="jHeroShareLink" onclick="shareJamesProgress(); return false;" style="display:none;font-size:12px;color:rgba(255,255,255,0.85);text-decoration:underline;margin-left:14px;">Share our progress</a></p>
@@ -676,7 +676,7 @@
 <div class="james-sidebar-card hide-mobile">
 <h4>Progress</h4>
 <div class="j-progress-bar"><div class="j-progress-fill" id="jProgressFill" style="width:0%"></div></div>
-<div class="j-progress-text"><span id="jProgressText">0</span> of 31 days</div>
+<div class="j-progress-text"><span id="jProgressText">0</span> of <span id="jProgressTotal">31</span> days</div>
 </div>
 
 <div class="james-sidebar-card" id="julyPromoCard" style="display:none;">
@@ -2328,7 +2328,7 @@ Scripture quotations taken from The Holy Bible, New International Version&reg; N
 <script src="js/timeline.js?v=7"></script>
 <script src="js/beginnings.js?v=5"></script>
 <script src="js/gospels.js?v=1"></script>
-<script src="js/onebookdeep.js?v=1"></script>
+<script src="js/onebookdeep.js?v=2"></script>
 <script src="js/abc.js?v=1"></script>
 <script src="js/beatitudes.js?v=1"></script>
 <script>
@@ -2421,7 +2421,7 @@ var OBD_BOOKS = {
     yesterdayLead: function(focus) {
       return 'Yesterday: ' + String(focus || '...') + ' Did anything show up?';
     },
-    plan: 'first-peter',
+    plan: 'first-peter-28',
     planFile: 'emails-first-peter.json',
     invitePath: '/challenge-first-peter',
     gatewaySearch: '1 Peter 1-5',
@@ -2461,7 +2461,47 @@ var OBD_BOOKS = {
 // which is what every signup before this carried.
 function obdBook(track) {
   var t = track || (jamesChallenge && jamesChallenge.track) || 'james';
-  return OBD_BOOKS[t] || OBD_BOOKS['james'];
+  var b = OBD_BOOKS[t] || OBD_BOOKS['james'];
+  if (t === 'first-peter') b = firstPeterWords(b);
+  return b;
+}
+
+// 1 Peter runs 28 days for a February start and 31 for any other month
+// (Heather, December 15, 2026). A restart goes by its new start date.
+function fpDaysFor(iso) {
+  return String(iso || '2027-02-01').slice(5, 7) === '02' ? 28 : 31;
+}
+function obdStartIso() {
+  return (jamesChallenge && jamesChallenge.personal_start_date) || '2027-02-01';
+}
+// Days in the One Book Deep book being shown: James is always 31.
+function obdDays() {
+  if (jamesChallenge && jamesChallenge.challenge === 'obd-first-peter') return fpDaysFor(obdStartIso());
+  return 31;
+}
+// The 1 Peter entry is written for the February launch. A reader on another
+// start date gets their own date, and outside February the 31-day plan.
+function firstPeterWords(b) {
+  var start = obdStartIso();
+  var n = fpDaysFor(start);
+  var startWords = start.slice(0, 10) === '2027-02-01' ? 'February 1st' : formatStartDate(start);
+  var c = Object.assign({}, b);
+  c.pdf = Object.assign({}, b.pdf);
+  c.prep = Object.assign({}, b.prep);
+  c.prep.expect = (b.prep.expect || []).slice();
+  c.prep.startsOn = 'The challenge starts ' + startWords;
+  c.prep.countdown = 'Every day for ' + n + ' days, you will read the entire book of 1 Peter ' +
+    'and find the hope Peter keeps handing people under pressure. Your first ' +
+    'email arrives ' + startWords + ' at 6am Eastern.';
+  if (n === 31) {
+    c.certHeading = 'Thirty-one days in 1 Peter';
+    c.plan = 'first-peter';
+    c.planFile = 'emails-first-peter-31.json';
+    c.pdf.heading = '31 Days of<br>Living Hope';
+    c.prep.expect[2] = 'By Day 31 you will have a journal of everywhere you needed hope and where it ' +
+      'showed up. Yours to keep.';
+  }
+  return c;
 }
 
 // Puts the current book's words into the page. Called whenever the day renders,
@@ -3149,7 +3189,7 @@ function challengeMetaFallback(c) {
     return { name: 'God With Us', total: 31, sub: c.track === 'luke' ? 'Luke, a chapter a day by Christmas Eve' : 'All four Gospels in December' };
   }
   if (c.challenge === 'obd-first-peter') {
-    return { name: 'Living Hope', total: 28, sub: '1 Peter, every day for a month' };
+    return { name: 'Living Hope', total: fpDaysFor(c.personal_start_date), sub: '1 Peter, every day for a month' };
   }
   if (c.challenge === 'beginnings-genesis') {
     return { name: 'Beginnings', total: 31, sub: 'Genesis in a month' };
@@ -3363,7 +3403,7 @@ function renderRestart(challenge) {
   var card = document.getElementById(m.card);
   if (!card || !ch) return;
   var comps = ch.completions || [];
-  var totalDays = (challenge === 'july-2026') ? julyTotalDays : m.total;
+  var totalDays = (challenge === 'july-2026') ? julyTotalDays : (challenge === 'obd-first-peter' ? obdDays() : m.total);
   var full = comps.filter(function(c) { return (c.days_completed || 0) >= totalDays; }).length;
   var html = '';
   if (comps.length) {
@@ -5074,7 +5114,7 @@ function loadJames() {
       if (jamesViewingDay > 0) jamesRenderDay();
     });
 
-  jamesCurrentDay = computeDayFor(jamesStartIso);
+  jamesCurrentDay = computeDayFor(jamesStartIso, obdDays());
 
   if (jamesCurrentDay === 0) {
     document.getElementById('jPreChallenge').style.display = 'block';

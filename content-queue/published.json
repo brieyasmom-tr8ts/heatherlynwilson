@@ -1,42 +1,6 @@
 {
   "posts": [
     {
-      "slug": "proverbs-20-3",
-      "title": "Proverbs 20:3",
-      "excerpt": "It takes strength to walk away. It takes real self control to not engage. Anyone can pop off. Anyone can throw punches back. That is not honor. That is just reaction.",
-      "publish_date": "2026-10-28",
-      "verse": "\"Avoiding a fight is a mark of honor; only fools insist on quarreling.\"",
-      "verse_ref": "Proverbs 20:3 (NLT)",
-      "description": "The world says the one who never backs down wins. Proverbs says the one who walks away has honor. Those are very different definitions of strength."
-    },
-    {
-      "slug": "proverbs-30-4",
-      "title": "Proverbs 30:4",
-      "excerpt": "We tend to think of Jesus as a New Testament reveal. But this verse says otherwise. The Son was always there. The Old Testament was slowly asking a question. Jesus was always the answer.",
-      "publish_date": "2026-10-30",
-      "verse": "\"Who but God goes up to heaven and comes back down? Who holds the wind in his fists? Who wraps up the oceans in his cloak? Who has created the whole wide world? What is his name \u2014 and his son's name? Tell me if you know!\"",
-      "verse_ref": "Proverbs 30:4 (NLT)",
-      "description": "This verse is in Proverbs. In the Old Testament. Hundreds of years before Jesus was born. And it is already asking about His Son."
-    },
-    {
-      "slug": "ecclesiastes-7-18",
-      "title": "Ecclesiastes 7:18",
-      "excerpt": "Trying to be too good, in the sense of trying to earn God's love, is its own kind of trap. It looks holy on the outside. But underneath, it is prideful. It is exhausting. It is performative.",
-      "publish_date": "2026-11-02",
-      "verse": "\"Pay attention to these instructions, for anyone who fears God will avoid both extremes.\"",
-      "verse_ref": "Ecclesiastes 7:18 (NLT)",
-      "description": "Solomon warns against two extremes \u2014 not just the obvious one. The performative kind of goodness is its own trap, and it gets talked about a lot less."
-    },
-    {
-      "slug": "isaiah-7-3",
-      "title": "Isaiah 7:3",
-      "excerpt": "I did not know Isaiah had a son. That was the first thing that caught me. I have read Isaiah more than a few times, but I never really stopped to think about the fact that he was a dad.",
-      "publish_date": "2026-11-04",
-      "verse": "Then the Lord said to Isaiah, \"Take your son Shear-jashub and go out to meet King Ahaz. You will find him at the end of the aqueduct that feeds water into the upper pool, near the road leading to the field where cloth is bleached.\"",
-      "verse_ref": "Isaiah 7:3 (NLT)",
-      "description": "Isaiah had a son, and his name carried a promise. A reflection on names that speak hope out loud, even in heavy seasons."
-    },
-    {
       "slug": "isaiah-8-7",
       "title": "Isaiah 8:7",
       "excerpt": "God's care can look small and quiet compared to what the world offers. But the world's power always comes with a price. What we think will save us often ends up overwhelming us.",
@@ -179,6 +143,42 @@
       "verse": "\"But if you refuse to pay attention to this warning, I swear by my own name, says the Lord, that this palace will become a pile of rubble.\"",
       "verse_ref": "Jeremiah 22:5 (NLT)",
       "description": "God swears by His own name in this verse, and Jesus told us not to swear at all. The difference is that God has never once needed to add weight to His word."
+    },
+    {
+      "slug": "jeremiah-23-18",
+      "title": "Have Any of Them Listened",
+      "excerpt": "A different kind of false prophet than Jeremiah was dealing with, but the root is the same. Speaking for God without ever standing before God.",
+      "publish_date": "2026-12-14",
+      "verse": "\"Have any of these prophets been in the Lord's presence to hear what he is really saying? Has even one of them cared enough to listen?\"",
+      "verse_ref": "Jeremiah 23:18 (NLT)",
+      "description": "Jeremiah stops mid-rebuke to ask whether any of the prophets had actually been in God's presence. It is an easier question to dodge now than it has ever been."
+    },
+    {
+      "slug": "jeremiah-23-35-36",
+      "title": "Careful With His Name",
+      "excerpt": "Because my emotions and feelings had lied to me. What I thought was a clear word from the Lord turned out to be my own hopes wearing a spiritual label.",
+      "publish_date": "2026-12-16",
+      "verse": "\"You should keep asking each other, 'What is the Lord's answer?' or 'What is the Lord saying?' But stop using this phrase, 'prophecy from the Lord.' For people are using it to give authority to their own ideas, turning upside down the words of our God, the living God, the Lord of Heaven's Armies.\"",
+      "verse_ref": "Jeremiah 23:35-36 (NLT)",
+      "description": "God tells them to stop saying 'prophecy from the Lord' when they are really giving authority to their own ideas. Putting His name on our own hopes is easier to do than we think."
+    },
+    {
+      "slug": "jeremiah-42-7",
+      "title": "Ten Days",
+      "excerpt": "Ten days can feel like an eternity in a hard situation. When you're scared, when decisions need to be made, waiting even a few hours for clarity feels impossible.",
+      "publish_date": "2026-12-18",
+      "verse": "\"Ten days later the Lord gave his reply to Jeremiah.\"",
+      "verse_ref": "Jeremiah 42:7 (NLT)",
+      "description": "The people came to Jeremiah in crisis and promised to obey whatever God said. He made them wait ten days before He answered."
+    },
+    {
+      "slug": "the-gifts-we-dont-notice",
+      "title": "The Gifts We Don't Notice",
+      "excerpt": "They're easy to miss because they don't sparkle, and I think they might be the ones God is asking from us.",
+      "publish_date": "2026-12-21",
+      "verse": "",
+      "verse_ref": "",
+      "description": "Everybody knows gold, frankincense and myrrh. The stable, the shepherds' telling and the wise men's road home are gifts we can still give Jesus this year."
     }
   ]
 }
