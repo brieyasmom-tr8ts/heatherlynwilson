@@ -1,15 +1,6 @@
 {
   "posts": [
     {
-      "slug": "isaiah-7-3",
-      "title": "Isaiah 7:3",
-      "excerpt": "I did not know Isaiah had a son. That was the first thing that caught me. I have read Isaiah more than a few times, but I never really stopped to think about the fact that he was a dad.",
-      "publish_date": "2026-11-04",
-      "verse": "Then the Lord said to Isaiah, \"Take your son Shear-jashub and go out to meet King Ahaz. You will find him at the end of the aqueduct that feeds water into the upper pool, near the road leading to the field where cloth is bleached.\"",
-      "verse_ref": "Isaiah 7:3 (NLT)",
-      "description": "Isaiah had a son, and his name carried a promise. A reflection on names that speak hope out loud, even in heavy seasons."
-    },
-    {
       "slug": "isaiah-8-7",
       "title": "Isaiah 8:7",
       "excerpt": "God's care can look small and quiet compared to what the world offers. But the world's power always comes with a price. What we think will save us often ends up overwhelming us.",
@@ -179,6 +170,15 @@
       "verse": "\"Ten days later the Lord gave his reply to Jeremiah.\"",
       "verse_ref": "Jeremiah 42:7 (NLT)",
       "description": "The people came to Jeremiah in crisis and promised to obey whatever God said. He made them wait ten days before He answered."
+    },
+    {
+      "slug": "the-gifts-we-dont-notice",
+      "title": "The Gifts We Don't Notice",
+      "excerpt": "They're easy to miss because they don't sparkle, and I think they might be the ones God is asking from us.",
+      "publish_date": "2026-12-21",
+      "verse": "",
+      "verse_ref": "",
+      "description": "Everybody knows gold, frankincense and myrrh. The stable, the shepherds' telling and the wise men's road home are gifts we can still give Jesus this year."
     }
   ]
 }
