@@ -52,6 +52,7 @@ export default {
     return new Response("", { status: 200 });
   },
   async scheduled(event, env) {
+    try { await liTokenProbeOnce(env); } catch (e) {}
     try { await promoCheckAug25Once(env); } catch (e) {}
     try { await beatPracticeSetupVersesOnce(env); } catch (e) {}
     try { await builtToShineCountsOnce(env); } catch (e) {}
@@ -1564,6 +1565,78 @@ async function diagStatusOnce(env) {
   }
 
   console.log("Diag status written to diag_log");
+}
+
+// One-time, December 21 2026: LinkedIn rejects the token stored on December 14
+// (userinfo 401, INVALID_ACCESS_TOKEN). Nothing else can exercise the stored
+// secret, so this runs on the next tick and writes what LinkedIn says to
+// diag_log. Read-only: two GETs, no POST, nothing published. The userinfo
+// body is NOT logged on success because /api/diag is public and that body
+// holds the member's name and email; only its field names are recorded.
+// "linkedin token shape" records length and format flags only, never the value.
+async function liTokenProbeOnce(env) {
+  if (!env.DB) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS diag_log (k TEXT PRIMARY KEY, v TEXT, at TEXT)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS apology_log (email TEXT PRIMARY KEY)").run();
+  const ins = await env.DB.prepare(
+    "INSERT OR IGNORE INTO apology_log (email) VALUES ('__li_token_probe_2026_12_21__')"
+  ).run();
+  if (!ins.meta || ins.meta.changes === 0) return;
+
+  const put = async (k, v) => {
+    try {
+      const s = String(v).slice(0, 300);
+      await env.DB.prepare(
+        "INSERT INTO diag_log (k, v, at) VALUES (?, ?, datetime('now')) ON CONFLICT(k) DO UPDATE SET v = ?, at = datetime('now')"
+      ).bind(k, s, s).run();
+    } catch (e) {}
+  };
+
+  const tok = env.LINKEDIN_ACCESS_TOKEN;
+  if (!tok) {
+    await put("linkedin token shape", "secret not present");
+    await put("linkedin userinfo", "skipped - no token");
+    await put("linkedin probe", "skipped - no token");
+    return;
+  }
+
+  // Shape only: catches a pasted "Bearer " prefix, quotes, or stray whitespace.
+  await put("linkedin token shape",
+    "length " + tok.length +
+    ", starts Bearer: " + /^bearer\s/i.test(tok) +
+    ", has quote: " + /["']/.test(tok) +
+    ", has whitespace: " + /\s/.test(tok) +
+    ", dots: " + (tok.match(/\./g) || []).length);
+
+  // 1. Who does the token belong to?
+  try {
+    const r = await fetch("https://api.linkedin.com/v2/userinfo", {
+      headers: { Authorization: "Bearer " + tok },
+    });
+    const t = await r.text();
+    let out = "HTTP " + r.status;
+    if (r.status === 200) {
+      let keys = "";
+      try { keys = Object.keys(JSON.parse(t)).join(","); } catch (e) { keys = "unparsed"; }
+      out += ", fields: " + keys;
+    } else {
+      out += ": " + t.slice(0, 200);
+    }
+    await put("linkedin userinfo", out);
+  } catch (e) { await put("linkedin userinfo", "error: " + e.message); }
+
+  // 2. Posts endpoint probe, as in the August diagnostic. A GET creates nothing.
+  try {
+    const r = await fetch("https://api.linkedin.com/rest/posts", {
+      headers: {
+        Authorization: "Bearer " + tok,
+        "LinkedIn-Version": "202606",
+        "X-Restli-Protocol-Version": "2.0.0",
+      },
+    });
+    const t = await r.text();
+    await put("linkedin probe", "HTTP " + r.status + ": " + t.slice(0, 200));
+  } catch (e) { await put("linkedin probe", "error: " + e.message); }
 }
 
 // One-time, August 18 2026 (take 2): X is confirmed working; LinkedIn's
