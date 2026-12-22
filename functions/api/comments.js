@@ -19,6 +19,10 @@ async function ensureTable(db) {
   // create-if-missing above cannot fix that, so migrate in place.
   try { await db.prepare("ALTER TABLE post_comments ADD COLUMN email TEXT DEFAULT ''").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE post_comments ADD COLUMN created_at TEXT DEFAULT ''").run(); } catch (e) {}
+  // Heather's own reply to a comment (December 22, 2026). One reply per comment,
+  // written only with the admin key, shown publicly under the comment.
+  try { await db.prepare("ALTER TABLE post_comments ADD COLUMN reply TEXT DEFAULT ''").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE post_comments ADD COLUMN reply_at TEXT DEFAULT ''").run(); } catch (e) {}
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS comment_hearts (
       comment_id INTEGER NOT NULL,
@@ -30,7 +34,7 @@ async function ensureTable(db) {
 }
 
 const COMMENT_LIST_SQL =
-  "SELECT id, name, comment, created_at, " +
+  "SELECT id, name, comment, created_at, reply, reply_at, " +
   "(SELECT COUNT(*) FROM comment_hearts h WHERE h.comment_id = post_comments.id) AS hearts " +
   "FROM post_comments WHERE slug = ? ORDER BY created_at DESC LIMIT 100";
 
@@ -46,7 +50,47 @@ export async function onRequestGet(context) {
     const { results } = await context.env.DB.prepare(COMMENT_LIST_SQL).bind(slug).all();
     return new Response(JSON.stringify({ slug, comments: results || [] }), { headers: JSON_HEADERS });
   } catch (e) {
-    return new Response(JSON.stringify({ slug, comments: [] }), { headers: JSON_HEADERS });
+    // If the reply columns could not be added for some reason, still show the
+    // comments themselves rather than an empty list.
+    try {
+      const { results } = await context.env.DB.prepare(
+        "SELECT id, name, comment, created_at, '' AS reply, '' AS reply_at, " +
+        "(SELECT COUNT(*) FROM comment_hearts h WHERE h.comment_id = post_comments.id) AS hearts " +
+        "FROM post_comments WHERE slug = ? ORDER BY created_at DESC LIMIT 100"
+      ).bind(slug).all();
+      return new Response(JSON.stringify({ slug, comments: results || [] }), { headers: JSON_HEADERS });
+    } catch (e2) {
+      return new Response(JSON.stringify({ slug, comments: [] }), { headers: JSON_HEADERS });
+    }
+  }
+}
+
+// Heather's reply to a comment. Needs the admin key; nobody else can write one.
+// An empty reply removes it.
+export async function onRequestPut(context) {
+  let body;
+  try { body = await context.request.json(); } catch (e) {
+    return new Response(JSON.stringify({ error: "Bad request" }), { status: 400, headers: JSON_HEADERS });
+  }
+  const id = parseInt(body.id, 10);
+  const reply = String(body.reply || "").trim();
+  if (!context.env.ADMIN_KEY || body.key !== context.env.ADMIN_KEY) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: JSON_HEADERS });
+  }
+  if (!id || reply.length > 2000) {
+    return new Response(JSON.stringify({ error: "Missing comment or reply too long" }), { status: 400, headers: JSON_HEADERS });
+  }
+  try {
+    await ensureTable(context.env.DB);
+    const r = await context.env.DB.prepare(
+      "UPDATE post_comments SET reply = ?, reply_at = ? WHERE id = ?"
+    ).bind(reply, reply ? new Date().toISOString().slice(0, 19).replace("T", " ") : "", id).run();
+    if (r.meta && r.meta.changes === 0) {
+      return new Response(JSON.stringify({ error: "Comment not found" }), { status: 404, headers: JSON_HEADERS });
+    }
+    return new Response(JSON.stringify({ success: true }), { headers: JSON_HEADERS });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: "Could not save the reply" }), { status: 500, headers: JSON_HEADERS });
   }
 }
 
@@ -138,7 +182,7 @@ export async function onRequestOptions() {
   return new Response(null, {
     headers: {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
     },
   });

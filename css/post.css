@@ -353,6 +353,35 @@
   margin: 0;
 }
 
+.comment-reply {
+  margin: 10px 0 0 14px;
+  padding: 8px 0 8px 14px;
+  border-left: 3px solid var(--accent);
+}
+.comment-reply-by { font-size: 14px; margin-bottom: 4px; }
+.comment-reply-by strong { color: var(--accent-deep); }
+.reply-box { margin-top: 10px; }
+.reply-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: 15px/1.5 Inter, sans-serif;
+  resize: vertical;
+}
+.reply-box .reply-save {
+  margin-top: 6px;
+  padding: 8px 16px;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font: 600 13px Inter, sans-serif;
+}
+.reply-box .reply-save:disabled { opacity: 0.5; cursor: default; }
+
 .no-comments {
   color: var(--ink-quiet);
   font-size: 14px;

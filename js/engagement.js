@@ -243,6 +243,11 @@
         var dateStr = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
         var deleteBtn = isAdmin ? ' <button class="delete-comment" data-id="' + c.id + '" style="background:none;border:none;color:#c00;cursor:pointer;font-size:12px;margin-left:8px;">delete</button>' : '';
         var isHearted = hearted.indexOf(c.id) > -1;
+        var replyHtml = '';
+        if (c.reply) {
+          replyHtml = '<div class="comment-reply"><div class="comment-reply-by"><strong>Heather</strong></div><p>' + escapeHtml(c.reply) + '</p></div>';
+        }
+        var replyBtn = isAdmin ? '<button type="button" class="reply-comment" data-id="' + c.id + '" style="background:none;border:none;color:#b85638;cursor:pointer;font-size:13px;font-family:Inter,sans-serif;margin-left:10px;">' + (c.reply ? 'Edit reply' : 'Reply') + '</button>' : '';
         var n = c.hearts || 0;
         return (
           '<div class="comment">' +
@@ -250,7 +255,8 @@
           '<p>' + escapeHtml(c.comment) + '</p>' +
           '<button type="button" class="comment-heart' + (isHearted ? " hearted" : "") + '" data-id="' + c.id + '" aria-label="Heart this comment">' +
           HEART_SVG + '<span class="heart-n">' + (n > 0 ? n : "") + '</span>' +
-          '</button>' +
+          '</button>' + replyBtn +
+          replyHtml +
           '</div>'
         );
       })
@@ -280,6 +286,38 @@
           .catch(function () {});
       });
     });
+
+    // Heather's reply box (admin only)
+    if (isAdmin) {
+      commentsList.querySelectorAll('.reply-comment').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var id = parseInt(btn.dataset.id, 10);
+          var existing = '';
+          comments.forEach(function(c) { if (c.id === id) existing = c.reply || ''; });
+          var holder = btn.parentNode;
+          var box = holder.querySelector('.reply-box');
+          if (box) { box.remove(); return; }
+          box = document.createElement('div');
+          box.className = 'reply-box';
+          box.innerHTML = '<textarea rows="3" maxlength="2000" placeholder="Your reply (leave empty and save to remove it)"></textarea>' +
+            '<button type="button" class="reply-save">Save reply</button>';
+          box.querySelector('textarea').value = existing;
+          holder.appendChild(box);
+          box.querySelector('.reply-save').addEventListener('click', function() {
+            var saveBtn = this;
+            saveBtn.disabled = true;
+            fetch('/api/comments', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: id, reply: box.querySelector('textarea').value, key: adminKey })
+            }).then(function(r) { return r.json(); }).then(function(d) {
+              if (d && d.success) { loadComments(); }
+              else { saveBtn.disabled = false; alert((d && d.error) || 'Could not save the reply'); }
+            }).catch(function() { saveBtn.disabled = false; alert('Could not save the reply'); });
+          });
+        });
+      });
+    }
 
     // Attach delete handlers
     if (isAdmin) {
