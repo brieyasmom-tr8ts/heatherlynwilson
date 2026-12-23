@@ -29,7 +29,7 @@
     '</div>' +
 
     // Comments
-    '<div class="comments-section">' +
+    '<div class="comments-section" id="comments">' +
     '<h3>Comments</h3>' +
     '<div id="commentsList"></div>' +
     '<form id="commentForm" class="comment-form">' +
@@ -194,7 +194,16 @@
   function loadComments() {
     fetch("/api/comments?slug=" + slug)
       .then(function (r) { return r.json(); })
-      .then(function (data) { renderComments(data.comments); })
+      .then(function (data) {
+        renderComments(data.comments);
+        // Links from the comment inbox end in #comments. The section is built by
+        // this script, so the browser can't jump there on its own.
+        if (window.location.hash === "#comments" && !loadComments.scrolled) {
+          loadComments.scrolled = true;
+          var sec = document.getElementById("comments");
+          if (sec) sec.scrollIntoView();
+        }
+      })
       .catch(function () {});
   }
 

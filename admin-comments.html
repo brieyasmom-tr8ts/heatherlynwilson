@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Blog Comments | Heather Lyn Wilson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Heather's comment inbox (December 23, 2026). Every comment on every blog
+  post in one place, newest first, with a reply box under each one. A reply
+  saved here is the same reply the post shows under the reader's comment
+  (PUT /api/comments). Admin key only. Reader comments are never edited here.
+-->
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #f7f4ee; font-family: 'Inter', sans-serif; color: #1f2937; padding-bottom: 80px; }
+.wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+header { background: #1f2937; padding: 20px 0; margin-bottom: 28px; }
+header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+header .brand { color: white; font-family: 'Lora', serif; font-size: 18px; }
+header .sub { color: #c8a365; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+header a, header button.link { color: #c8a365; font-size: 13px; text-decoration: none; background: none; border: none; cursor: pointer; font-family: 'Inter', sans-serif; }
+header a:hover, header button.link:hover { color: white; }
+h1 { font-family: 'Lora', serif; font-size: 26px; margin-bottom: 6px; }
+.page-sub { color: #6b7280; font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+.login-box { max-width: 360px; margin: 60px auto; background: white; border: 1px solid #e5e0d5; border-radius: 8px; padding: 28px; text-align: center; }
+.login-box h2 { font-family: 'Lora', serif; font-size: 20px; margin-bottom: 14px; }
+.login-box input { width: 100%; padding: 12px 14px; border: 2px solid #e5e0d5; border-radius: 6px; font-size: 15px; margin-bottom: 12px; font-family: 'Inter', sans-serif; }
+.login-box button { width: 100%; padding: 12px; background: #b85638; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.error { color: #c00; font-size: 13px; margin-bottom: 10px; display: none; }
+.tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.tab { padding: 7px 14px; border: 1.5px solid #e5e0d5; background: white; border-radius: 20px; font-size: 13px; font-weight: 600; color: #4b5563; cursor: pointer; font-family: 'Inter', sans-serif; }
+.tab.active { border-color: #b85638; color: #b85638; background: #fef7f4; }
+.card { background: white; border: 1px solid #e5e0d5; border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; }
+.card.needs { border-left: 4px solid #b85638; }
+.post-link { font-size: 12px; font-weight: 600; color: #b85638; text-decoration: none; letter-spacing: 0.3px; }
+.post-link:hover { text-decoration: underline; }
+.meta { display: flex; justify-content: space-between; gap: 10px; margin: 6px 0 8px; flex-wrap: wrap; }
+.meta .who { font-weight: 600; font-size: 15px; }
+.meta .when { font-size: 12px; color: #6b7280; }
+.email { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+.email a { color: #6b7280; }
+.text { font-size: 15px; line-height: 1.6; color: #374151; white-space: pre-wrap; }
+.hearts { font-size: 12px; color: #9ca3af; margin-top: 6px; }
+.reply { margin-top: 12px; padding: 8px 0 8px 14px; border-left: 3px solid #b85638; }
+.reply .by { font-size: 13px; font-weight: 600; color: #8d3e26; margin-bottom: 3px; }
+.reply .by span { font-weight: 400; color: #9ca3af; margin-left: 6px; }
+.reply p { font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
+.actions { margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; border: 1.5px solid #b85638; background: #b85638; color: white; }
+.btn.ghost { background: white; color: #b85638; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.box { margin-top: 12px; }
+.box textarea { width: 100%; min-height: 90px; padding: 10px 12px; border: 1.5px solid #e5e0d5; border-radius: 6px; font-size: 15px; line-height: 1.5; font-family: 'Inter', sans-serif; resize: vertical; }
+.box textarea:focus { outline: none; border-color: #b85638; }
+.saved { font-size: 13px; color: #065f46; }
+.empty { text-align: center; color: #6b7280; padding: 40px 0; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <div class="sub">Admin</div>
+      <div class="brand">Blog Comments</div>
+    </div>
+    <div>
+      <a href="admin.html">Dashboard</a>
+      <button class="link" id="signOut" style="display:none;margin-left:14px;">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="login" class="login-box" style="display:none;">
+    <h2>Sign in</h2>
+    <div class="error" id="loginErr">Wrong password. Try again.</div>
+    <input type="password" id="pass" placeholder="Admin password">
+    <button id="loginBtn">Sign In</button>
+  </div>
+
+  <div id="main" style="display:none;">
+    <h1>Comments on your blog</h1>
+    <p class="page-sub">Your reply shows on the post, right under the reader's comment, signed Heather.</p>
+    <div class="tabs">
+      <button class="tab active" data-f="needs">Needs a reply <span id="nNeeds"></span></button>
+      <button class="tab" data-f="all">All comments <span id="nAll"></span></button>
+      <button class="tab" data-f="replied">Replied <span id="nReplied"></span></button>
+    </div>
+    <div id="list"><div class="empty">Loading...</div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var key = sessionStorage.getItem('admin_key') || localStorage.getItem('admin_key') || '';
+  var comments = [];
+  var titles = {};
+  var filter = 'needs';
+
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : String(s);
+    return d.innerHTML;
+  }
+  function fmt(ts) {
+    if (!ts) return '';
+    var d = new Date(String(ts).replace(' ', 'T') + 'Z');
+    if (isNaN(d)) return ts;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' +
+      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+  function titleFor(slug) {
+    return titles[slug] || slug.replace(/-/g, ' ');
+  }
+
+  function showLogin(wrong) {
+    document.getElementById('main').style.display = 'none';
+    document.getElementById('signOut').style.display = 'none';
+    document.getElementById('login').style.display = '';
+    document.getElementById('loginErr').style.display = wrong ? 'block' : 'none';
+    document.getElementById('pass').focus();
+  }
+
+  function load() {
+    fetch('/api/comments?all=1&key=' + encodeURIComponent(key))
+      .then(function (r) {
+        if (r.status === 401) { sessionStorage.removeItem('admin_key'); localStorage.removeItem('admin_key'); key = ''; showLogin(true); return null; }
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d) return;
+        if (d.error) { document.getElementById('list').innerHTML = '<div class="empty">' + esc(d.error) + '</div>'; }
+        sessionStorage.setItem('admin_key', key);
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('main').style.display = '';
+        document.getElementById('signOut').style.display = '';
+        comments = d.comments || [];
+        render();
+      })
+      .catch(function () {
+        document.getElementById('list').innerHTML = '<div class="empty">Could not load comments. Refresh to try again.</div>';
+      });
+  }
+
+  // Post titles for the "on [post]" line. If this file fails, slugs are shown instead.
+  fetch('/search-index.json').then(function (r) { return r.json(); }).then(function (d) {
+    (d.entries || []).forEach(function (e) {
+      var m = /\/blog\/([^\/]+)\.html$/.exec(e.url || '');
+      if (m) titles[m[1]] = e.title;
+    });
+    if (comments.length) render();
+  }).catch(function () {});
+
+  function render() {
+    var needs = comments.filter(function (c) { return !c.reply; });
+    var replied = comments.filter(function (c) { return !!c.reply; });
+    document.getElementById('nNeeds').textContent = '(' + needs.length + ')';
+    document.getElementById('nAll').textContent = '(' + comments.length + ')';
+    document.getElementById('nReplied').textContent = '(' + replied.length + ')';
+    var shown = filter === 'needs' ? needs : filter === 'replied' ? replied : comments;
+    var list = document.getElementById('list');
+    if (!shown.length) {
+      list.innerHTML = '<div class="empty">' + (filter === 'needs' ? 'You\'re all caught up. Every comment has a reply.' : 'No comments here yet.') + '</div>';
+      return;
+    }
+    list.innerHTML = shown.map(function (c) {
+      var postUrl = '/blog/' + encodeURIComponent(c.slug) + '.html#comments';
+      var h = '<div class="card' + (c.reply ? '' : ' needs') + '" data-id="' + c.id + '">' +
+        '<a class="post-link" href="' + postUrl + '" target="_blank" rel="noopener">On ' + esc(titleFor(c.slug)) + '</a>' +
+        '<div class="meta"><span class="who">' + esc(c.name) + '</span><span class="when">' + esc(fmt(c.created_at)) + '</span></div>' +
+        (c.email ? '<div class="email"><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></div>' : '') +
+        '<div class="text">' + esc(c.comment) + '</div>' +
+        (c.hearts ? '<div class="hearts">' + c.hearts + (c.hearts === 1 ? ' heart' : ' hearts') + '</div>' : '');
+      if (c.reply) {
+        h += '<div class="reply"><div class="by">Your reply<span>' + esc(fmt(c.reply_at)) + '</span></div><p>' + esc(c.reply) + '</p></div>';
+      }
+      h += '<div class="actions"><button class="btn' + (c.reply ? ' ghost' : '') + ' open-box">' + (c.reply ? 'Edit reply' : 'Reply') + '</button>' +
+        (c.reply ? '<button class="btn ghost remove-reply">Remove reply</button>' : '') +
+        '<span class="saved" style="display:none;"></span></div>' +
+        '</div>';
+      return h;
+    }).join('');
+
+    list.querySelectorAll('.open-box').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = btn.closest('.card');
+        var existing = card.querySelector('.box');
+        if (existing) { existing.remove(); return; }
+        var c = find(card.dataset.id);
+        var box = document.createElement('div');
+        box.className = 'box';
+        box.innerHTML = '<textarea maxlength="2000" placeholder="Write your reply to ' + esc(c.name) + '"></textarea>' +
+          '<div class="actions"><button class="btn save">Post reply</button><button class="btn ghost cancel">Cancel</button></div>';
+        box.querySelector('textarea').value = c.reply || '';
+        card.appendChild(box);
+        box.querySelector('textarea').focus();
+        box.querySelector('.cancel').addEventListener('click', function () { box.remove(); });
+        box.querySelector('.save').addEventListener('click', function () {
+          var text = box.querySelector('textarea').value.trim();
+          if (!text) { box.querySelector('textarea').focus(); return; }
+          save(c, text, this);
+        });
+      });
+    });
+    list.querySelectorAll('.remove-reply').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var c = find(btn.closest('.card').dataset.id);
+        if (!confirm('Take your reply off this comment? The reader\'s comment stays.')) return;
+        save(c, '', btn);
+      });
+    });
+  }
+
+  function find(id) {
+    id = parseInt(id, 10);
+    for (var i = 0; i < comments.length; i++) if (comments[i].id === id) return comments[i];
+    return null;
+  }
+
+  function save(c, text, btn) {
+    btn.disabled = true;
+    fetch('/api/comments', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: c.id, reply: text, key: key })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.success) {
+        c.reply = text;
+        c.reply_at = text ? new Date().toISOString().slice(0, 19).replace('T', ' ') : '';
+        render();
+        var card = document.querySelector('.card[data-id="' + c.id + '"]');
+        if (card) {
+          var s = card.querySelector('.saved');
+          s.textContent = text ? 'Reply posted. It shows on the post now.' : 'Reply removed.';
+          s.style.display = '';
+        } else if (text && filter === 'needs') {
+          // The card moved to Replied. Say so at the top of the list.
+          var list = document.getElementById('list');
+          var note = document.createElement('div');
+          note.className = 'saved';
+          note.style.marginBottom = '12px';
+          note.textContent = 'Reply to ' + c.name + ' posted. It shows on the post now.';
+          list.insertBefore(note, list.firstChild);
+        }
+      } else {
+        btn.disabled = false;
+        alert((d && d.error) || 'Could not save the reply');
+      }
+    }).catch(function () { btn.disabled = false; alert('Could not save the reply'); });
+  }
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      filter = t.dataset.f;
+      render();
+    });
+  });
+
+  document.getElementById('loginBtn').addEventListener('click', function () {
+    var v = document.getElementById('pass').value.trim();
+    if (!v) return;
+    key = v;
+    load();
+  });
+  document.getElementById('pass').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('loginBtn').click();
+  });
+  document.getElementById('signOut').addEventListener('click', function () {
+    sessionStorage.removeItem('admin_key');
+    localStorage.removeItem('admin_key');
+    key = '';
+    document.getElementById('pass').value = '';
+    showLogin(false);
+  });
+
+  if (key) load(); else showLogin(false);
+})();
+</script>
+</body>
+</html>

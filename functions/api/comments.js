@@ -38,8 +38,31 @@ const COMMENT_LIST_SQL =
   "(SELECT COUNT(*) FROM comment_hearts h WHERE h.comment_id = post_comments.id) AS hearts " +
   "FROM post_comments WHERE slug = ? ORDER BY created_at DESC LIMIT 100";
 
+// Every comment on every post, newest first, for Heather's comment inbox
+// (admin-comments.html, December 23, 2026). Admin key only, because it
+// includes the email address each reader left.
+async function listAllComments(context, url) {
+  const key = url.searchParams.get("key") || context.request.headers.get("X-Admin-Key") || "";
+  if (!context.env.ADMIN_KEY || key !== context.env.ADMIN_KEY) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: JSON_HEADERS });
+  }
+  try {
+    await ensureTable(context.env.DB);
+    const { results } = await context.env.DB.prepare(
+      "SELECT id, slug, name, email, comment, created_at, reply, reply_at, " +
+      "(SELECT COUNT(*) FROM comment_hearts h WHERE h.comment_id = post_comments.id) AS hearts " +
+      "FROM post_comments ORDER BY created_at DESC, id DESC LIMIT 1000"
+    ).all();
+    return new Response(JSON.stringify({ comments: results || [] }), { headers: JSON_HEADERS });
+  } catch (e) {
+    const why = String((e && e.message) || e).slice(0, 80);
+    return new Response(JSON.stringify({ error: "Could not load comments (" + why + ")" }), { status: 500, headers: JSON_HEADERS });
+  }
+}
+
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
+  if (url.searchParams.get("all") === "1") return listAllComments(context, url);
   const slug = url.searchParams.get("slug");
   if (!slug) {
     return new Response(JSON.stringify({ error: "Missing slug" }), { status: 400, headers: JSON_HEADERS });
@@ -147,7 +170,7 @@ export async function onRequestPost(context) {
             to: [{ email: "heather@givesendgo.com", name: "Heather Wilson" }],
             replyTo: email ? { email: email, name: name } : undefined,
             subject: "New blog comment from " + name,
-            textContent: name + " commented on " + slug + ":\n\n\"" + comment + "\"\n\nSee it on the post:\n" + postUrl + (email ? "\n\nTheir email: " + email : ""),
+            textContent: name + " commented on " + slug + ":\n\n\"" + comment + "\"\n\nSee it on the post:\n" + postUrl + "\n\nReply to it here:\nhttps://heatherlynwilson.com/admin-comments.html" + (email ? "\n\nTheir email: " + email : ""),
           }),
         });
       } catch (e) {}
