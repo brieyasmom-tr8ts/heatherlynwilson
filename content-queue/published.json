@@ -1,15 +1,6 @@
 {
   "posts": [
     {
-      "slug": "isaiah-8-7",
-      "title": "Isaiah 8:7",
-      "excerpt": "God's care can look small and quiet compared to what the world offers. But the world's power always comes with a price. What we think will save us often ends up overwhelming us.",
-      "publish_date": "2026-11-06",
-      "verse": "Therefore, the Lord will overwhelm them with a mighty flood from the Euphrates River\u2014the king of Assyria and all his glory. This flood will overflow all its channels.",
-      "verse_ref": "Isaiah 8:7 (NLT)",
-      "description": "Judah rejected the gentle waters of Shiloah and got the flood of the Euphrates instead. A reflection on quiet trust, worldly power, and a river that is drying up in the news."
-    },
-    {
       "slug": "isaiah-8-11-12",
       "title": "Isaiah 8:11-12",
       "excerpt": "We are consuming so much of the same content, watching the same shows, scrolling the same feeds, following the same voices, that our thinking has quietly conformed to the world around us without us even noticing.",
@@ -179,6 +170,15 @@
       "verse": "",
       "verse_ref": "",
       "description": "Everybody knows gold, frankincense and myrrh. The stable, the shepherds' telling and the wise men's road home are gifts we can still give Jesus this year."
+    },
+    {
+      "slug": "back-to-the-sheep",
+      "title": "Back to the Sheep",
+      "excerpt": "They saw the Savior of the world, and then they went back to the sheep.",
+      "publish_date": "2026-12-23",
+      "verse": "\"The shepherds went back to their flocks, glorifying and praising God for all they had heard and seen. It was just as the angel had told them.\"",
+      "verse_ref": "Luke 2:20 (NLT)",
+      "description": "The shepherds saw the Savior of the world and then went back to work. Christmas isn't an escape from ordinary life. It's something we carry back into it."
     }
   ]
 }
