@@ -10,11 +10,77 @@ export async function onRequestGet(context) {
   }
 
   try {
-    const { results } = await context.env.DB.prepare(
-      "SELECT id, name, email, track, prayer, challenge, created_at, source, region, personal_start_date FROM challenge_signups ORDER BY created_at DESC"
-    ).all();
+    // Speed (Dec 24, 2026): every query below used to wait for the one
+    // before it, and groups cost two more queries each. They don't depend
+    // on each other, so they all start at once now, groups take two queries
+    // in total, and the per-person check-in tally (read twice before) is
+    // read once. The numbers are worked out exactly as before.
+    const DB = context.env.DB;
+    // Each query resolves to its rows (or row), or null if it failed, so one
+    // missing table never blanks the rest, as with the old try/catch blocks.
+    const rows = (sql, ...binds) => DB.prepare(sql).bind(...binds).all().then(r => r.results || [], () => null);
+    const row = (sql, ...binds) => DB.prepare(sql).bind(...binds).first().then(r => r, () => null);
 
-    const all = results || [];
+    const easternToday = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    const todayCutoff = new Date(easternToday + "T00:00:00-04:00").toISOString().slice(0, 19).replace("T", " ");
+
+    // Exact counts for whatever window the dashboard is showing. Distinct
+    // people, so someone who reads five days in the window counts once.
+    const qFrom = url.searchParams.get("from");
+    const qTo = url.searchParams.get("to");
+    const hasRange = !!(qFrom && qTo && /^\d{4}-\d{2}-\d{2}$/.test(qFrom) && /^\d{4}-\d{2}-\d{2}$/.test(qTo));
+    let startUtc = "", endUtc = "";
+    if (hasRange) {
+      startUtc = new Date(qFrom + "T00:00:00-04:00").toISOString().slice(0, 19).replace("T", " ");
+      const endDate = new Date(qTo + "T00:00:00-04:00");
+      endDate.setUTCDate(endDate.getUTCDate() + 1);
+      endUtc = endDate.toISOString().slice(0, 19).replace("T", " ");
+    }
+
+    const origin = new URL(context.request.url).origin;
+    const queuePromise = fetch(origin + "/content-queue/schedule.json", { headers: { "User-Agent": "hlw-admin" } })
+      .then(qr => (qr.ok ? qr.json() : null))
+      .then(qd => ((qd && qd.posts) || []).sort((a, b) => (a.publish_date || "").localeCompare(b.publish_date || "")))
+      .catch(() => []);
+
+    const JOURNAL_WORDS = "(COALESCE(stood_out,'') != '' OR COALESCE(god_speaking,'') != '' OR COALESCE(prayer,'') != '' OR COALESCE(yesterday_reflection,'') != '')";
+
+    const [
+      signupRes, groupRows, memberRows, contactRows, contentQueue, pvRow, countryRows, stateRows,
+      stateWeekRows, firstSeenRows, journalRows, checkinsTodayRow, rangeDeviceRows, rangeCheckinRow,
+      rangeJournalRow, perPersonRows, funnelViewRows, deviceRows, loginRows,
+    ] = await Promise.all([
+      DB.prepare(
+        "SELECT id, name, email, track, prayer, challenge, created_at, source, region, personal_start_date FROM challenge_signups ORDER BY created_at DESC"
+      ).all(),
+      rows("SELECT g.id, g.name, g.challenge, g.track, g.created_by_email, g.created_at, (SELECT COUNT(*) FROM group_members WHERE group_id = g.id) as member_count FROM challenge_groups g ORDER BY g.created_at DESC"),
+      rows("SELECT group_id, name, email, joined_at FROM group_members ORDER BY joined_at ASC"),
+      rows("SELECT id, name, email, reason, organization, message, created_at FROM contact_submissions ORDER BY created_at DESC LIMIT 50"),
+      queuePromise,
+      row("SELECT COUNT(DISTINCT visitor_id) as cnt FROM page_views WHERE path LIKE '%challenge%' AND created_at >= datetime('now', '-30 days')"),
+      rows("SELECT country, COUNT(*) as cnt FROM page_views WHERE country != '' AND created_at >= datetime('now', '-30 days') GROUP BY country ORDER BY cnt DESC LIMIT 10"),
+      rows("SELECT region, COUNT(*) as cnt FROM page_views WHERE country = 'US' AND region != '' AND created_at >= datetime('now', '-30 days') GROUP BY region ORDER BY cnt DESC LIMIT 60"),
+      rows("SELECT region, COUNT(*) as cnt FROM page_views WHERE country = 'US' AND region != '' AND created_at >= datetime('now', '-7 days') GROUP BY region ORDER BY cnt DESC LIMIT 60"),
+      rows("SELECT region, MIN(created_at) as first_seen FROM page_views WHERE country = 'US' AND region != '' GROUP BY region"),
+      // How many people actually wrote in a journal today (words, not just
+      // the read checkbox). Eastern midnight expressed in UTC, summer offset.
+      rows("SELECT challenge, COUNT(DISTINCT email) as cnt FROM challenge_journal WHERE updated_at >= ? AND " + JOURNAL_WORDS + " GROUP BY challenge", todayCutoff),
+      // How many people checked off a reading today, across every challenge
+      row("SELECT COUNT(DISTINCT email) as cnt FROM challenge_checkins WHERE checked_at >= ?", todayCutoff),
+      hasRange ? rows("SELECT device, COUNT(*) as cnt FROM page_views WHERE created_at >= ? AND created_at < ? GROUP BY device", startUtc, endUtc) : null,
+      hasRange ? row("SELECT COUNT(*) as total, COUNT(DISTINCT email) as people FROM challenge_checkins WHERE checked_at >= ? AND checked_at < ?", startUtc, endUtc) : null,
+      hasRange ? row("SELECT COUNT(DISTINCT email) as cnt FROM challenge_journal WHERE updated_at >= ? AND updated_at < ? AND " + JOURNAL_WORDS, startUtc, endUtc) : null,
+      // One row per person per challenge: how many days and when they last read
+      rows("SELECT challenge, email, COUNT(*) as days, MAX(checked_at) as last FROM challenge_checkins GROUP BY challenge, email"),
+      rows("SELECT path, COUNT(DISTINCT visitor_id) as cnt FROM page_views WHERE path LIKE '%challenge%' AND created_at >= datetime('now', '-30 days') GROUP BY path"),
+      rows("SELECT device, COUNT(DISTINCT visitor_id) as cnt FROM page_views WHERE device != '' AND created_at >= datetime('now', '-30 days') GROUP BY device"),
+      // Dashboard link requests that did not result in an email. A reader
+      // saying "I never got it" shows up here with the reason. The table only
+      // exists once someone has tried to log in, so missing means empty.
+      rows("SELECT email, outcome, created_at FROM login_log WHERE outcome != 'sent' ORDER BY created_at DESC LIMIT 50"),
+    ]);
+
+    const all = signupRes.results || [];
 
     // Per-challenge breakdown
     const byCh = {};
@@ -27,25 +93,19 @@ export async function onRequestGet(context) {
       if (r.prayer === 1) byCh[ch].prayer++;
     }
 
-    // Fetch groups and their members
+    // Groups and their members. The creator's start date comes from their
+    // own signup row (same email and challenge), already loaded above.
     let groups = [];
-    try {
-      const gr = await context.env.DB.prepare(
-        "SELECT g.id, g.name, g.challenge, g.track, g.created_by_email, g.created_at, (SELECT COUNT(*) FROM group_members WHERE group_id = g.id) as member_count FROM challenge_groups g ORDER BY g.created_at DESC"
-      ).all();
-      const groupRows = gr.results || [];
+    if (groupRows && memberRows) {
+      const membersByGroup = {};
+      for (const m of memberRows) (membersByGroup[m.group_id] = membersByGroup[m.group_id] || []).push(m);
+      const startByKey = {};
+      for (const s of all) {
+        const k = s.email + "\u0000" + s.challenge;
+        if (!(k in startByKey)) startByKey[k] = s.personal_start_date;
+      }
       for (const g of groupRows) {
-        const membersResult = await context.env.DB.prepare(
-          "SELECT name, email, joined_at FROM group_members WHERE group_id = ? ORDER BY joined_at ASC"
-        ).bind(g.id).all();
-        // Get creator's challenge start date
-        let creatorStart = null;
-        try {
-          const cs = await context.env.DB.prepare(
-            "SELECT personal_start_date FROM challenge_signups WHERE email = ? AND challenge = ?"
-          ).bind(g.created_by_email, g.challenge || "july-2026").first();
-          if (cs) creatorStart = cs.personal_start_date;
-        } catch (e) {}
+        const k = g.created_by_email + "\u0000" + (g.challenge || "july-2026");
         groups.push({
           id: g.id,
           name: g.name,
@@ -53,12 +113,12 @@ export async function onRequestGet(context) {
           track: g.track || "",
           created_by: g.created_by_email,
           created_at: g.created_at,
-          challenge_start: creatorStart,
+          challenge_start: k in startByKey ? startByKey[k] : null,
           member_count: g.member_count,
-          members: (membersResult.results || []).map(m => ({ name: m.name, email: m.email, joined: m.joined_at })),
+          members: (membersByGroup[g.id] || []).map(m => ({ name: m.name, email: m.email, joined: m.joined_at })),
         });
       }
-    } catch (e) {}
+    }
 
     // Add group info to each signup
     const memberGroupMap = {};
@@ -74,34 +134,10 @@ export async function onRequestGet(context) {
       group_name: memberGroupMap[s.email + ":" + (s.challenge || "july-2026")] || "",
     }));
 
-    // Fetch contact/booking submissions
-    let contacts = [];
-    try {
-      const cr = await context.env.DB.prepare(
-        "SELECT id, name, email, reason, organization, message, created_at FROM contact_submissions ORDER BY created_at DESC LIMIT 50"
-      ).all();
-      contacts = cr.results || [];
-    } catch (e) {}
-
-    // Fetch content queue schedule
-    let contentQueue = [];
-    try {
-      const origin = new URL(context.request.url).origin;
-      const qr = await fetch(origin + "/content-queue/schedule.json", { headers: { "User-Agent": "hlw-admin" } });
-      if (qr.ok) {
-        const qd = await qr.json();
-        contentQueue = (qd.posts || []).sort((a, b) => (a.publish_date || "").localeCompare(b.publish_date || ""));
-      }
-    } catch (e) {}
+    const contacts = contactRows || [];
 
     // Page views for challenge pages (for conversion funnel)
-    let challengePageViews = 0;
-    try {
-      const pv = await context.env.DB.prepare(
-        "SELECT COUNT(DISTINCT visitor_id) as cnt FROM page_views WHERE path LIKE '%challenge%' AND created_at >= datetime('now', '-30 days')"
-      ).first();
-      challengePageViews = pv ? pv.cnt : 0;
-    } catch (e) {}
+    const challengePageViews = pvRow ? pvRow.cnt : 0;
 
     // Signup hours distribution (for best times)
     let signupHours = {};
@@ -115,118 +151,53 @@ export async function onRequestGet(context) {
       }
     }
 
-    // Country breakdown from page_views
-    let countries = [];
-    try {
-      const cc = await context.env.DB.prepare(
-        "SELECT country, COUNT(*) as cnt FROM page_views WHERE country != '' AND created_at >= datetime('now', '-30 days') GROUP BY country ORDER BY cnt DESC LIMIT 10"
-      ).all();
-      countries = cc.results || [];
-    } catch (e) {}
-
-    // US state breakdown from page_views and signups
-    let states = [];
-    try {
-      const st = await context.env.DB.prepare(
-        "SELECT region, COUNT(*) as cnt FROM page_views WHERE country = 'US' AND region != '' AND created_at >= datetime('now', '-30 days') GROUP BY region ORDER BY cnt DESC LIMIT 60"
-      ).all();
-      states = st.results || [];
-    } catch (e) {}
+    const countries = countryRows || [];
+    const states = stateRows || [];
 
     // Top states this week, plus states seen for the very first time this week
-    let statesWeek = [];
+    const statesWeek = stateWeekRows || [];
     let newStates = [];
     let statesAllTime = 0;
-    try {
-      const sw = await context.env.DB.prepare(
-        "SELECT region, COUNT(*) as cnt FROM page_views WHERE country = 'US' AND region != '' AND created_at >= datetime('now', '-7 days') GROUP BY region ORDER BY cnt DESC LIMIT 60"
-      ).all();
-      statesWeek = sw.results || [];
-    } catch (e) {}
-    try {
-      const ns = await context.env.DB.prepare(
-        "SELECT region, MIN(created_at) as first_seen FROM page_views WHERE country = 'US' AND region != '' GROUP BY region"
-      ).all();
-      const rows = ns.results || [];
-      statesAllTime = rows.length;
+    if (firstSeenRows) {
+      statesAllTime = firstSeenRows.length;
       const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      newStates = rows
+      newStates = firstSeenRows
         .filter(r => {
           const t = Date.parse(String(r.first_seen).replace(" ", "T") + (String(r.first_seen).includes("Z") ? "" : "Z"));
           return !isNaN(t) && t >= cutoff;
         })
         .sort((a, b) => (a.first_seen < b.first_seen ? 1 : -1));
-    } catch (e) {}
+    }
 
-    // How many people actually wrote in a journal today (words, not just the
-    // read checkbox). Eastern midnight expressed in UTC, summer offset.
     let journalToday = 0;
     let journalTodayByCh = {};
-    try {
-      const easternToday = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-      const cutoff = new Date(easternToday + "T00:00:00-04:00").toISOString().slice(0, 19).replace("T", " ");
-      const jq = await context.env.DB.prepare(
-        "SELECT challenge, COUNT(DISTINCT email) as cnt FROM challenge_journal WHERE updated_at >= ? AND (COALESCE(stood_out,'') != '' OR COALESCE(god_speaking,'') != '' OR COALESCE(prayer,'') != '' OR COALESCE(yesterday_reflection,'') != '') GROUP BY challenge"
-      ).bind(cutoff).all();
-      for (const r of (jq.results || [])) {
-        journalTodayByCh[r.challenge] = r.cnt;
-        journalToday += r.cnt;
-      }
-    } catch (e) {}
+    for (const r of (journalRows || [])) {
+      journalTodayByCh[r.challenge] = r.cnt;
+      journalToday += r.cnt;
+    }
 
-    // How many people checked off a reading today, across every challenge
-    let checkinsToday = 0;
-    try {
-      const easternToday = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-      const cutoff = new Date(easternToday + "T00:00:00-04:00").toISOString().slice(0, 19).replace("T", " ");
-      const row = await context.env.DB.prepare(
-        "SELECT COUNT(DISTINCT email) as cnt FROM challenge_checkins WHERE checked_at >= ?"
-      ).bind(cutoff).first();
-      checkinsToday = row ? row.cnt : 0;
-    } catch (e) {}
+    const checkinsToday = checkinsTodayRow ? checkinsTodayRow.cnt : 0;
 
-    // Exact counts for whatever window the dashboard is showing. Distinct
-    // people, so someone who reads five days in the window counts once.
-    const qFrom = url.searchParams.get("from");
-    const qTo = url.searchParams.get("to");
     let rangeStats = null;
-    if (qFrom && qTo && /^\d{4}-\d{2}-\d{2}$/.test(qFrom) && /^\d{4}-\d{2}-\d{2}$/.test(qTo)) {
-      const startUtc = new Date(qFrom + "T00:00:00-04:00").toISOString().slice(0, 19).replace("T", " ");
-      const endDate = new Date(qTo + "T00:00:00-04:00");
-      endDate.setUTCDate(endDate.getUTCDate() + 1);
-      const endUtc = endDate.toISOString().slice(0, 19).replace("T", " ");
+    if (hasRange) {
       rangeStats = { from: qFrom, to: qTo, checkins: 0, checkin_days: 0, journaled: 0, finished: 0, devices: null };
-      try {
-        const rd = await context.env.DB.prepare(
-          "SELECT device, COUNT(*) as cnt FROM page_views WHERE created_at >= ? AND created_at < ? GROUP BY device"
-        ).bind(startUtc, endUtc).all();
+      if (rangeDeviceRows) {
         rangeStats.devices = {};
-        for (const r of (rd.results || [])) rangeStats.devices[r.device || "desktop"] = r.cnt;
-      } catch (e) {}
-      try {
-        const r1 = await context.env.DB.prepare(
-          "SELECT COUNT(*) as total, COUNT(DISTINCT email) as people FROM challenge_checkins WHERE checked_at >= ? AND checked_at < ?"
-        ).bind(startUtc, endUtc).first();
-        rangeStats.checkins = r1 ? r1.people : 0;
-        rangeStats.checkin_days = r1 ? r1.total : 0;
-      } catch (e) {}
-      try {
-        const r2 = await context.env.DB.prepare(
-          "SELECT COUNT(DISTINCT email) as cnt FROM challenge_journal WHERE updated_at >= ? AND updated_at < ? AND (COALESCE(stood_out,'') != '' OR COALESCE(god_speaking,'') != '' OR COALESCE(prayer,'') != '' OR COALESCE(yesterday_reflection,'') != '')"
-        ).bind(startUtc, endUtc).first();
-        rangeStats.journaled = r2 ? r2.cnt : 0;
-      } catch (e) {}
+        for (const r of rangeDeviceRows) rangeStats.devices[r.device || "desktop"] = r.cnt;
+      }
+      if (rangeCheckinRow !== undefined) {
+        rangeStats.checkins = rangeCheckinRow ? rangeCheckinRow.people : 0;
+        rangeStats.checkin_days = rangeCheckinRow ? rangeCheckinRow.total : 0;
+      }
+      rangeStats.journaled = rangeJournalRow ? rangeJournalRow.cnt : 0;
       // Finished in this window: their last check-in landed here and they
       // have at least as many days as their plan requires.
-      try {
+      if (perPersonRows) {
         const TOT = { "july-2026": 31, "august-james-2026": 31, "september-beatitudes-2026": 30, "october-proverbs-2026": 31, "november-thanks-2026": 30, "december-gospels-2026": 31 };
-        const r3 = await context.env.DB.prepare(
-          "SELECT challenge, email, COUNT(*) as days, MAX(checked_at) as last FROM challenge_checkins GROUP BY challenge, email"
-        ).all();
         const trackByKey = {};
         for (const s of all) trackByKey[(s.challenge || "july-2026") + "|" + String(s.email).toLowerCase()] = s.track || "";
         let done = 0;
-        for (const r of (r3.results || [])) {
+        for (const r of perPersonRows) {
           const last = String(r.last || "");
           if (!(last >= startUtc && last < endUtc)) continue;
           const track = trackByKey[(r.challenge || "july-2026") + "|" + String(r.email).toLowerCase()] || "";
@@ -234,14 +205,14 @@ export async function onRequestGet(context) {
           if (r.days >= need) done++;
         }
         rangeStats.finished = done;
-      } catch (e) {}
+      }
     }
 
     // Per-challenge funnel: visitors, signups, who actually started, who is
     // still going, who finished. All on the same 30-day window so the
     // percentages mean something.
     let funnel = {};
-    try {
+    if (funnelViewRows && perPersonRows) {
       const PATH_MAP = [
         [/challenge-james/i, "august-james-2026"],
         [/challenge-beatitudes/i, "september-beatitudes-2026"],
@@ -250,24 +221,17 @@ export async function onRequestGet(context) {
         [/challenge-gospels/i, "december-gospels-2026"],
         [/challenge-bible|^\/challenge\/?$|^\/challenge\.html/i, "july-2026"],
       ];
-      const views = await context.env.DB.prepare(
-        "SELECT path, COUNT(DISTINCT visitor_id) as cnt FROM page_views WHERE path LIKE '%challenge%' AND created_at >= datetime('now', '-30 days') GROUP BY path"
-      ).all();
       const viewsByCh = {};
-      for (const r of (views.results || [])) {
+      for (const r of funnelViewRows) {
         for (const [re, ch] of PATH_MAP) {
           if (re.test(r.path || "")) { viewsByCh[ch] = (viewsByCh[ch] || 0) + r.cnt; break; }
         }
       }
 
-      // One row per person per challenge: how many days and when they last read
-      const ck = await context.env.DB.prepare(
-        "SELECT challenge, email, COUNT(*) as days, MAX(checked_at) as last_checkin FROM challenge_checkins GROUP BY challenge, email"
-      ).all();
       const ckByCh = {};
-      for (const r of (ck.results || [])) {
+      for (const r of perPersonRows) {
         const c = r.challenge || "july-2026";
-        (ckByCh[c] = ckByCh[c] || {})[String(r.email).toLowerCase()] = r;
+        (ckByCh[c] = ckByCh[c] || {})[String(r.email).toLowerCase()] = { days: r.days, last_checkin: r.last };
       }
 
       const TOTALS = { "july-2026": 31, "august-james-2026": 31, "september-beatitudes-2026": 30, "october-proverbs-2026": 31, "november-thanks-2026": 30, "december-gospels-2026": 31 };
@@ -286,20 +250,15 @@ export async function onRequestGet(context) {
         if (!isNaN(t) && t >= weekAgo) f.active++;
       }
       for (const chId of Object.keys(funnel)) funnel[chId].visitors = viewsByCh[chId] || 0;
-    } catch (e) {}
+    }
 
     // Device breakdown from page_views (last 30 days)
     let devices = { mobile: 0, desktop: 0, tablet: 0 };
-    try {
-      const dv = await context.env.DB.prepare(
-        "SELECT device, COUNT(DISTINCT visitor_id) as cnt FROM page_views WHERE device != '' AND created_at >= datetime('now', '-30 days') GROUP BY device"
-      ).all();
-      for (const r of (dv.results || [])) {
-        if (r.device === "mobile" || r.device === "desktop" || r.device === "tablet") {
-          devices[r.device] = r.cnt;
-        }
+    for (const r of (deviceRows || [])) {
+      if (r.device === "mobile" || r.device === "desktop" || r.device === "tablet") {
+        devices[r.device] = r.cnt;
       }
-    } catch (e) {}
+    }
 
     // States from signups (more meaningful for Heather)
     let signupStates = {};
@@ -318,18 +277,7 @@ export async function onRequestGet(context) {
       startingByTrack[t] = (startingByTrack[t] || 0) + 1;
     }
 
-    // Dashboard link requests that did not result in an email. A reader saying
-    // "I never got it" shows up here with the reason, so it can be answered
-    // rather than guessed at. The table only exists once someone has tried to
-    // log in since this shipped, so a missing table is an empty list.
-    let loginIssues = [];
-    try {
-      const li = await context.env.DB.prepare(
-        "SELECT email, outcome, created_at FROM login_log " +
-        "WHERE outcome != 'sent' ORDER BY created_at DESC LIMIT 50"
-      ).all();
-      loginIssues = li.results || [];
-    } catch (e) {}
+    const loginIssues = loginRows || [];
 
     return json({
       total: all.length,

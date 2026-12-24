@@ -12,6 +12,17 @@ export async function onRequestGet(context) {
     });
   }
 
+  // Speed (Dec 24, 2026): ask Brevo for blocked addresses at the same time
+  // as the database instead of after it, and give up after 8 seconds so a
+  // slow Brevo can't hold up the dashboard. If it gives up, the bad-email
+  // list is empty for that load, as it already was whenever Brevo failed.
+  const blockedPromise = context.env.BREVO_API_KEY
+    ? fetch("https://api.brevo.com/v3/smtp/blockedContacts?limit=100&offset=0", {
+        headers: { "api-key": context.env.BREVO_API_KEY, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(8000),
+      }).then(res => (res.ok ? res.json() : null)).catch(() => null)
+    : Promise.resolve(null);
+
   const { results } = await context.env.DB.prepare(
     "SELECT id, email, created_at, unsubscribed_at FROM subscribers ORDER BY created_at DESC"
   ).all();
@@ -42,19 +53,12 @@ export async function onRequestGet(context) {
   // Addresses Brevo has blocked: hard bounces and spam complaints. These
   // are the bad emails worth cleaning out of the list.
   let badEmails = [];
-  if (context.env.BREVO_API_KEY) {
-    try {
-      const res = await fetch("https://api.brevo.com/v3/smtp/blockedContacts?limit=100&offset=0", {
-        headers: { "api-key": context.env.BREVO_API_KEY, "Content-Type": "application/json" },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const activeSet = new Set(active.map(r => String(r.email || "").toLowerCase()));
-        badEmails = (data.contacts || [])
-          .map(c => ({ email: c.email, reason: c.reason && c.reason.code ? c.reason.code : "blocked", blocked_at: c.blockedAt || "" }))
-          .filter(c => c.email && activeSet.has(String(c.email).toLowerCase()));
-      }
-    } catch (e) {}
+  const data = await blockedPromise;
+  if (data) {
+    const activeSet = new Set(active.map(r => String(r.email || "").toLowerCase()));
+    badEmails = (data.contacts || [])
+      .map(c => ({ email: c.email, reason: c.reason && c.reason.code ? c.reason.code : "blocked", blocked_at: c.blockedAt || "" }))
+      .filter(c => c.email && activeSet.has(String(c.email).toLowerCase()));
   }
 
   return new Response(JSON.stringify({
