@@ -1,15 +1,6 @@
 {
   "posts": [
     {
-      "slug": "isaiah-8-11-12",
-      "title": "Isaiah 8:11-12",
-      "excerpt": "We are consuming so much of the same content, watching the same shows, scrolling the same feeds, following the same voices, that our thinking has quietly conformed to the world around us without us even noticing.",
-      "publish_date": "2026-11-09",
-      "verse": "The Lord has given me a strong warning not to think like everyone else does. He said, \"Don't call everything a conspiracy, like they do, and don't live in dread of what frightens them.\"",
-      "verse_ref": "Isaiah 8:11-12 (NLT)",
-      "description": "God warned Isaiah not to think like everyone else, not to call everything a conspiracy, and not to live in dread. A word that feels written for right now."
-    },
-    {
       "slug": "isaiah-14-26",
       "title": "I Have a Plan for the Whole Earth",
       "excerpt": "We have almost skipped that part of who He is. God is loving and God is just. God is kind and God brings judgment. Both are true. Both are Him.",
@@ -179,6 +170,15 @@
       "verse": "\"The shepherds went back to their flocks, glorifying and praising God for all they had heard and seen. It was just as the angel had told them.\"",
       "verse_ref": "Luke 2:20 (NLT)",
       "description": "The shepherds saw the Savior of the world and then went back to work. Christmas isn't an escape from ordinary life. It's something we carry back into it."
+    },
+    {
+      "slug": "lamentations-3-20-26",
+      "title": "Even This Morning",
+      "excerpt": "That's where faithfulness gets learned. Not on the far side of the hard thing, but right in the middle of it.",
+      "publish_date": "2026-12-28",
+      "verse": "\"I will never forget this awful time, as I grieve over my loss. Yet I still dare to hope when I remember this: The faithful love of the Lord never ends! His mercies never cease. Great is his faithfulness; his mercies begin afresh each morning. I say to myself, 'The Lord is my inheritance; therefore, I will hope in him!'\"<span class=\"ref\">Lamentations 3:20-24 (NLT)</span><span style=\"display:block;margin-top:20px;\">\"So it is good to wait quietly for salvation from the Lord.\"</span>",
+      "verse_ref": "Lamentations 3:26 (NLT)",
+      "description": "Jeremiah writes this from the far side of the worst thing that ever happened to him. The harder question is whether we can say it while we are still in the middle of it."
     }
   ]
 }
