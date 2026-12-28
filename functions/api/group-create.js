@@ -62,6 +62,9 @@ export async function onRequestPost(context) {
     : challenge === "october-proverbs-2026" ? "challenge-proverbs"
     : challenge === "november-thanks-2026" ? "challenge-thanks"
     : challenge === "december-gospels-2026" ? "challenge-gospels"
+    : challenge === "obd-first-peter" ? "challenge-first-peter"
+    : challenge === "abc-memory-2027" ? "challenge-abc"
+    : challenge === "beginnings-genesis" ? "challenge-beginnings"
     : "challenge-bible";
   const inviteUrl = origin + "/" + challengeSlug + "?group=" + groupId;
 

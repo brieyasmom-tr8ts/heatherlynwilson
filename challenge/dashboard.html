@@ -6198,6 +6198,7 @@ function renderGroupDashboard(data) {
     : group.challenge === 'november-thanks-2026' ? 'challenge-thanks'
     : group.challenge === 'december-gospels-2026' ? 'challenge-gospels'
     : group.challenge === 'abc-memory-2027' ? 'challenge-abc'
+    : group.challenge === 'beginnings-genesis' ? 'challenge-beginnings'
     : 'challenge-bible';
   var inviteUrl = 'https://heatherlynwilson.com/' + challengeSlug + '?group=' + group.id;
   document.getElementById('grpInviteLink').value = inviteUrl;
@@ -6740,7 +6741,7 @@ function shareGroupProgress() {
   canvas.width = w;
   canvas.height = h;
 
-  var SHARE_CH_NAMES = { 'july-2026': 'the Bible', 'august-james-2026': 'James', 'obd-first-peter': '1 Peter', 'september-beatitudes-2026': 'the Beatitudes', 'october-proverbs-2026': 'Proverbs', 'november-thanks-2026': 'the Psalms', 'december-gospels-2026': 'the Gospels', 'abc-memory-2027': 'the ABC verses' };
+  var SHARE_CH_NAMES = { 'july-2026': 'the Bible', 'august-james-2026': 'James', 'obd-first-peter': '1 Peter', 'september-beatitudes-2026': 'the Beatitudes', 'october-proverbs-2026': 'Proverbs', 'november-thanks-2026': 'the Psalms', 'december-gospels-2026': 'the Gospels', 'abc-memory-2027': 'the ABC verses', 'beginnings-genesis': 'Genesis' };
   var chName = SHARE_CH_NAMES[data.group.challenge] || 'the Bible';
   var total = members.length;
   var curDay = 0;
