@@ -9,7 +9,18 @@ export async function onRequestGet(context) {
     const { results } = await context.env.DB.prepare(
       "SELECT k, v, at FROM diag_log ORDER BY at DESC, k LIMIT 50"
     ).all();
-    return new Response(JSON.stringify({ rows: results || [] }, null, 1), {
+    // Which Pages settings are present. Yes/no only, never a value, so the
+    // signup protection can be checked from read-diag.yml.
+    const env = context.env || {};
+    const present = (k) => (env[k] ? "set" : "missing");
+    const pagesEnv = {
+      k: "pages env",
+      v: "turnstile secret " + present("TURNSTILE_SECRET") +
+        " | notify secret " + present("NOTIFY_SECRET") +
+        " | brevo key " + present("BREVO_API_KEY"),
+      at: new Date().toISOString().replace("T", " ").slice(0, 19),
+    };
+    return new Response(JSON.stringify({ rows: [pagesEnv].concat(results || []) }, null, 1), {
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
   } catch (e) {
