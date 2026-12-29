@@ -1,3 +1,13 @@
+
+// Signups go through /js/signup-guard.js, which adds the captcha token the
+// server now requires. Post pages don't all load it, so load it on demand.
+function withSignupGuard(fn) {
+  if (window.hlwSubscribe) { fn(); return; }
+  var s = document.createElement("script");
+  s.src = "/js/signup-guard.js?v=1";
+  s.onload = function () { if (window.hlwSubscribe) fn(); };
+  document.head.appendChild(s);
+}
 // Blog post engagement: likes, comments, share
 (function () {
   var slug = window.location.pathname.replace(/^\/blog\//, "").replace(/\.html$/, "");
@@ -143,11 +153,9 @@
         renderComments(data.comments);
         showCommentError("");
         if (wantsSubscribe) {
-          fetch("/api/subscribe", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: email, source: "comment" }),
-          }).catch(function () {});
+          withSignupGuard(function () {
+            hlwSubscribe({ email: email, source: "comment" }, commentForm).catch(function () {});
+          });
         }
         commentForm.reset();
         if (window.turnstile) turnstile.reset();

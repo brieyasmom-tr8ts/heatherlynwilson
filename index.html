@@ -588,6 +588,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://heatherlynwilson.com/images/og-default.jpg">
+<script src="/js/signup-guard.js?v=1" defer></script>
 </head>
 <body>
 
@@ -967,11 +968,7 @@ if (lmForm) {
     var btn = lmForm.querySelector('button');
     btn.disabled = true;
     btn.textContent = 'Sending...';
-    fetch('/api/subscribe', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email: email, source: 'lead-magnet'})
-    })
+    hlwSubscribe({email: email, source: 'lead-magnet'}, lmForm)
     .then(function(r) { return r.json(); })
     .then(function() {
       if(typeof fbq!=='undefined')fbq('track','Subscribe');
@@ -1005,11 +1002,7 @@ if (inlineForm) {
     var btn = inlineForm.querySelector('button');
     btn.disabled = true;
     btn.textContent = 'Joining...';
-    fetch('/api/subscribe', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email: email, source: 'home-email-list', frequency: freq})
-    })
+    hlwSubscribe({email: email, source: 'home-email-list', frequency: freq}, inlineForm)
     .then(function(r) { return r.json(); })
     .then(function() {
       if(typeof fbq!=='undefined')fbq('track','Subscribe');

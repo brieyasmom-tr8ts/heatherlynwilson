@@ -1,3 +1,5 @@
+import { senderInfo, trippedTrap, checkTurnstile, logSignup } from "../_lib/signup-guard.js";
+
 async function hmacHex(secret, message) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
@@ -48,21 +50,32 @@ export async function onRequestPost(context) {
     });
   }
 
-  // Verify Turnstile
-  const token = body["cf-turnstile-response"] || "";
-  if (context.env.TURNSTILE_SECRET) {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: `secret=${encodeURIComponent(context.env.TURNSTILE_SECRET)}&response=${encodeURIComponent(token)}`,
+  // Bot protection (December 29, 2026). See functions/_lib/signup-guard.js.
+  const info = await senderInfo(context, body);
+  const logBase = { endpoint: "subscribe", source, email };
+
+  // A filled-in hidden field means a script, not a person. Answer as if it
+  // worked so the script learns nothing, but store and send nothing.
+  if (trippedTrap(body)) {
+    await logSignup(context.env, info, { ...logBase, outcome: "trap" });
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { "Content-Type": "application/json" },
     });
-    const result = await res.json();
-    if (!result.success) {
-      return new Response(JSON.stringify({ error: "Captcha failed" }), {
-        status: 403,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
+  }
+
+  const token = body["cf-turnstile-response"] || "";
+  const captcha = await checkTurnstile(context, token, info.ip);
+  // Until TURNSTILE_SECRET is set in Cloudflare, Turnstile can't be verified,
+  // so the least we can require is that the page's widget produced a token.
+  // The December bot posted straight to this endpoint with no token at all.
+  const passes = captcha.ok || (captcha.reason === "no-secret" && token.length >= 20);
+  if (!passes) {
+    const why = captcha.reason === "no-secret" ? "no-token" : captcha.reason;
+    await logSignup(context.env, info, { ...logBase, outcome: "captcha-" + why });
+    return new Response(JSON.stringify({ error: "We couldn't confirm you're not a robot. Please refresh the page and try again." }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   // Save to D1 (skip subscriber list if they didn't opt in, e.g. download-only)
@@ -111,6 +124,12 @@ export async function onRequestPost(context) {
   } catch (e) {
     // already subscribed, that's fine
   }
+
+  await logSignup(context.env, info, {
+    ...logBase,
+    outcome: isNew ? "ok" : "existing",
+    source: captcha.ok ? source : source + " (token unchecked)",
+  });
 
   // The chosen rhythm controls which blog emails the worker sends:
   // blog_daily = 1 gets each MWF post, 0 gets the Monday digest.

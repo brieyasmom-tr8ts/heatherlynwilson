@@ -25,6 +25,7 @@ I think I highlighted th...">
 <meta property="og:image:height" content="1000">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://heatherlynwilson.com/images/highlighted-share.jpg">
+<script src="/js/signup-guard.js?v=1" defer></script>
 </head>
 <body>
 
@@ -167,11 +168,7 @@ document.querySelectorAll(".blog-post-sub-form").forEach(function(form) {
     var btn = form.querySelector("button");
     btn.disabled = true;
     btn.textContent = "Sending...";
-    fetch("/api/subscribe", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({email: email})
-    })
+    hlwSubscribe({email: email}, form)
     .then(function(r) { return r.json(); })
     .then(function() {
       if(typeof fbq!=='undefined')fbq('track','Subscribe');

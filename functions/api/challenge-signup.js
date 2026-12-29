@@ -1,3 +1,4 @@
+import { senderInfo, logSignup } from "../_lib/signup-guard.js";
 async function hmacHex(secret, message) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
@@ -119,9 +120,21 @@ export async function onRequestPost(context) {
     });
     const result = await res.json();
     if (!result.success) {
+      await logSignup(context.env, await senderInfo(context, body), { endpoint: "challenge-signup", source: String(body.challenge || ""), outcome: "captcha-failed" });
       return json({ error: "Captcha verification failed. Please refresh and try again." }, 403);
     }
   }
+
+  // Record who sent it, with the IP hashed (signup_log, December 29, 2026).
+  // Logging never blocks or fails a signup.
+  try {
+    await logSignup(context.env, await senderInfo(context, body), {
+      endpoint: "challenge-signup",
+      source: String(body.challenge || ""),
+      outcome: "ok",
+      email,
+    });
+  } catch (e) {}
 
   // Create table if not exists
   await context.env.DB.prepare(`

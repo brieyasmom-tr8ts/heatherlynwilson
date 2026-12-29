@@ -665,6 +665,7 @@ h1, h2, h3, h4 {
   .has-print-bar { padding-top: 70px; }
 }
 </style>
+<script src="/js/signup-guard.js?v=1" defer></script>
 </head>
 <body class="has-print-bar">
 
@@ -1299,11 +1300,7 @@ Know the Author.
     btn.disabled = true;
     btn.textContent = 'Sending...';
 
-    fetch('/api/subscribe', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ email: email })
-    })
+    hlwSubscribe({ email: email }, form)
     .then(function(r){ return r.json().then(function(d){ return {ok: r.ok, data: d}; }); })
     .then(function(res){
       if (!res.ok) throw new Error(res.data && res.data.error || 'failed');

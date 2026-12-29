@@ -187,6 +187,7 @@ button[type="submit"]:disabled { opacity: 0.7; cursor: wait; }
   h1 { font-size: 1.65rem; }
 }
 </style>
+<script src="/js/signup-guard.js?v=1" defer></script>
 </head>
 <body>
 
@@ -227,11 +228,7 @@ function handleSubmit(e) {
   msg.textContent = '';
   msg.className = 'msg';
 
-  fetch('/api/subscribe', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: email, source: 'subscribe-page' })
-  })
+  hlwSubscribe({ email: email, source: 'subscribe-page' }, document.getElementById('emailInput').form)
   .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
   .then(function(res) {
     if (!res.ok) throw new Error((res.data && res.data.error) || 'Something went wrong.');

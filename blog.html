@@ -451,6 +451,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://heatherlynwilson.com/images/og-default.jpg">
+<script src="/js/signup-guard.js?v=1" defer></script>
 </head>
 <body>
 
@@ -2338,11 +2339,7 @@ document.querySelectorAll('.category-section').forEach(function(section) {
     var btn = form.querySelector('button');
     btn.disabled = true;
     btn.textContent = 'Sending...';
-    fetch('/api/subscribe', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email: email, source: isLeadMagnet ? 'lead-magnet' : 'general'})
-    })
+    hlwSubscribe({email: email, source: isLeadMagnet ? 'lead-magnet' : 'general'}, form)
     .then(function(r) { return r.json(); })
     .then(function() {
       if (isLeadMagnet) {

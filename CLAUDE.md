@@ -273,6 +273,31 @@ is called.
 6. Joining a group overrides the start date with the group creator's.
 7. A welcome email goes out, chosen by another chain of challenge names.
 
+### Email signup protection (December 29, 2026)
+
+From about December 1, 2026 a bot posted hundreds of other people's addresses
+straight to `/api/subscribe`, which sent each one the free guide (bounces,
+spam marks, unsubscribes). Two things let it through: most signup forms sent
+no Turnstile token, and **`TURNSTILE_SECRET` was never set in Cloudflare
+Pages**, so every `if (TURNSTILE_SECRET)` check on the site was skipped.
+`/api/diag` now shows a `pages env` row saying whether it is set (yes/no only).
+
+- Every `/api/subscribe` form calls `hlwSubscribe(payload, form)` from
+  `js/signup-guard.js` instead of `fetch`. It gets a fresh Turnstile token
+  (hidden unless Cloudflare needs a tick), adds a hidden `website` trap field
+  and the page path, and shows a note and rejects if the server says no.
+  `js/engagement.js` loads it on demand for the comment form's subscribe box.
+  New signup forms must use it too, or the server turns them away.
+- `functions/_lib/signup-guard.js` holds the server side. `/api/subscribe`
+  drops trap posts silently and needs a verified token. Until the secret is
+  set it only requires that a token is present (stops direct posts, not much
+  more). `/api/challenge-signup` keeps its own check, which turns on by
+  itself once the secret is set.
+- `signup_log` gets one row per attempt on both endpoints: outcome, hashed IP
+  and /24 subnet (HMAC with NOTIFY_SECRET, stable across days, never the raw
+  IP), user agent, country, ASN and page. Rejected rows keep no email.
+- A confirm-your-email (double opt-in) step was discussed and is on hold.
+
 ### Community and engagement, which is larger than it looks
 
 Undocumented before September 2026 and easy to break without noticing:
