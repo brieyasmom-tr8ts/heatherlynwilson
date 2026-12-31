@@ -20,7 +20,20 @@ export async function onRequestGet(context) {
         " | brevo key " + present("BREVO_API_KEY"),
       at: new Date().toISOString().replace("T", " ").slice(0, 19),
     };
-    return new Response(JSON.stringify({ rows: [pagesEnv].concat(results || []) }, null, 1), {
+    // Signup attempts in the last 24 hours by form and outcome. Counts only,
+    // never an address or a hash (signup_log, December 2026).
+    const extra = [pagesEnv];
+    try {
+      const sl = await context.env.DB.prepare(
+        "SELECT endpoint, outcome, COUNT(*) AS n FROM signup_log WHERE created_at >= datetime('now', '-1 day') GROUP BY endpoint, outcome ORDER BY endpoint, outcome"
+      ).all();
+      extra.push({
+        k: "signups 24h",
+        v: (sl.results || []).map((r) => r.endpoint + " " + r.outcome + " " + r.n).join(" | ") || "none",
+        at: pagesEnv.at,
+      });
+    } catch (e) {}
+    return new Response(JSON.stringify({ rows: extra.concat(results || []) }, null, 1), {
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
   } catch (e) {

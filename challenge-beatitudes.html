@@ -149,6 +149,7 @@
 <meta property="og:title" content="Hide It In Your Heart: Memorize the Beatitudes">
 <meta property="og:description" content="Memorize the Beatitudes in 30 days, one line at a time. Daily insight, memory games, and a community. September 2026.">
 <meta property="og:url" content="https://heatherlynwilson.com/challenge-beatitudes">
+<script src="/js/signup-guard.js?v=2" defer></script>
 </head>
 <body>
 
@@ -553,7 +554,7 @@ function submitChallenge(e, suffix) {
   var token = '';
   try { token = turnstile.getResponse(); } catch(err) {}
 
-  fetch('/api/challenge-signup', {
+  (window.hlwChallengeToken ? hlwChallengeToken(token) : Promise.resolve(token)).then(function (token) { return fetch('/api/challenge-signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -568,7 +569,7 @@ function submitChallenge(e, suffix) {
       source: (function(){try{var u=new URL(document.referrer);return u.origin+u.pathname}catch(e){return document.referrer||''}})(),
       utm: typeof getUtmAttribution === 'function' ? getUtmAttribution() : {}
     })
-  })
+  }); })
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (data.success) {

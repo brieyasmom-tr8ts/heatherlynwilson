@@ -4,7 +4,7 @@
 function withSignupGuard(fn) {
   if (window.hlwSubscribe) { fn(); return; }
   var s = document.createElement("script");
-  s.src = "/js/signup-guard.js?v=1";
+  s.src = "/js/signup-guard.js?v=2";
   s.onload = function () { if (window.hlwSubscribe) fn(); };
   document.head.appendChild(s);
 }

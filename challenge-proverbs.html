@@ -140,6 +140,7 @@
 <meta property="og:title" content="Around the Table: 31 Days in Proverbs">
 <meta property="og:description" content="A 31-day family Bible-reading challenge through Proverbs. Questions for kids of every age, around the table or in the car. October 2026.">
 <meta property="og:url" content="https://heatherlynwilson.com/challenge-proverbs">
+<script src="/js/signup-guard.js?v=2" defer></script>
 </head>
 <body>
 
@@ -569,7 +570,7 @@ function submitChallenge(e, suffix) {
     token = widget ? turnstile.getResponse(widget) : turnstile.getResponse();
   } catch(err) {}
 
-  fetch('/api/challenge-signup', {
+  (window.hlwChallengeToken ? hlwChallengeToken(token) : Promise.resolve(token)).then(function (token) { return fetch('/api/challenge-signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -584,7 +585,7 @@ function submitChallenge(e, suffix) {
       source: (function(){try{var u=new URL(document.referrer);return u.origin+u.pathname}catch(e){return document.referrer||''}})(),
       utm: typeof getUtmAttribution === 'function' ? getUtmAttribution() : {}
     })
-  })
+  }); })
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (data.success) {

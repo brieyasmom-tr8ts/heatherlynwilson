@@ -343,6 +343,7 @@
 <meta property="og:title" content="Living Hope: 1 Peter">
 <meta property="og:description" content="Read the whole book of 1 Peter every day for a month. One book, all the way down. February 2027.">
 <meta property="og:url" content="https://heatherlynwilson.com/challenge-first-peter">
+<script src="/js/signup-guard.js?v=2" defer></script>
 </head>
 <body>
 
@@ -700,7 +701,7 @@ function submitChallenge(e, suffix) {
   var token = '';
   try { token = turnstile.getResponse(); } catch(err) {}
 
-  fetch('/api/challenge-signup', {
+  (window.hlwChallengeToken ? hlwChallengeToken(token) : Promise.resolve(token)).then(function (token) { return fetch('/api/challenge-signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -716,7 +717,7 @@ function submitChallenge(e, suffix) {
       source: (function(){try{var u=new URL(document.referrer);return u.origin+u.pathname}catch(e){return document.referrer||''}})(),
       utm: typeof getUtmAttribution === 'function' ? getUtmAttribution() : {}
     })
-  })
+  }); })
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (data.success) {

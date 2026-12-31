@@ -128,6 +128,14 @@
     });
   };
 
+  // Challenge signup pages (December 31, 2026): a fresh token for each try,
+  // because a page's own widget token is used up after one try and the top
+  // form on most challenge pages has no widget of its own. Falls back to the
+  // page widget's token if a fresh one can't be had.
+  window.hlwChallengeToken = function (fallback) {
+    return getToken().then(function (t) { return t || fallback || ''; });
+  };
+
   // Put the hidden field in every signup form as soon as the page is ready,
   // so a bot driving the page sees it before it submits.
   function addTraps() {

@@ -343,6 +343,7 @@
 <meta property="og:title" content="One Book Deep: 31 Days in James">
 <meta property="og:description" content="Read James every day for 31 days. Pray with intention. Journal what God is saying. August 2026.">
 <meta property="og:url" content="https://heatherlynwilson.com/challenge-james">
+<script src="/js/signup-guard.js?v=2" defer></script>
 </head>
 <body>
 
@@ -701,7 +702,7 @@ function submitChallenge(e, suffix) {
   var token = '';
   try { token = turnstile.getResponse(); } catch(err) {}
 
-  fetch('/api/challenge-signup', {
+  (window.hlwChallengeToken ? hlwChallengeToken(token) : Promise.resolve(token)).then(function (token) { return fetch('/api/challenge-signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -717,7 +718,7 @@ function submitChallenge(e, suffix) {
       source: (function(){try{var u=new URL(document.referrer);return u.origin+u.pathname}catch(e){return document.referrer||''}})(),
       utm: typeof getUtmAttribution === 'function' ? getUtmAttribution() : {}
     })
-  })
+  }); })
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (data.success) {

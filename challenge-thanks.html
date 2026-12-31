@@ -135,6 +135,7 @@
 <meta property="og:title" content="Give Thanks: 30 Days in the Psalms">
 <meta property="og:description" content="A psalm a day, three thanks a day, and a keepsake gratitude list for the Thanksgiving table. November 2026.">
 <meta property="og:url" content="https://heatherlynwilson.com/challenge-thanks">
+<script src="/js/signup-guard.js?v=2" defer></script>
 </head>
 <body>
 
@@ -505,7 +506,7 @@ function submitChallenge(e, suffix) {
   var token = '';
   try { token = turnstile.getResponse(); } catch(err) {}
 
-  fetch('/api/challenge-signup', {
+  (window.hlwChallengeToken ? hlwChallengeToken(token) : Promise.resolve(token)).then(function (token) { return fetch('/api/challenge-signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -520,7 +521,7 @@ function submitChallenge(e, suffix) {
       source: (function(){try{var u=new URL(document.referrer);return u.origin+u.pathname}catch(e){return document.referrer||''}})(),
       utm: typeof getUtmAttribution === 'function' ? getUtmAttribution() : {}
     })
-  })
+  }); })
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (data.success) {

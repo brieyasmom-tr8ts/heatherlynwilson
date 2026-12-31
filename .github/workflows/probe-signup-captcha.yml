@@ -1,0 +1,30 @@
+name: Probe signup captcha (live)
+
+# Manual helper: sends each signup endpoint one request with a made-up
+# captcha token and prints the HTTP status. With TURNSTILE_SECRET set the
+# site must answer 403 and store nothing but a signup_log row with no email.
+# The address used is on example.invalid, which can never receive mail.
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post fake tokens
+        run: |
+          set -u
+          TOKEN="probe-not-a-real-token-0123456789"
+          echo "--- /api/subscribe (expect 403) ---"
+          curl -sS --max-time 30 -o body1.txt -w "HTTP %{http_code}\n" -X POST https://heatherlynwilson.com/api/subscribe \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"captcha-probe@example.invalid\",\"source\":\"captcha-probe\",\"cf-turnstile-response\":\"$TOKEN\"}"
+          cat body1.txt; echo
+          echo "--- /api/challenge-signup (expect 403) ---"
+          curl -sS --max-time 30 -o body2.txt -w "HTTP %{http_code}\n" -X POST https://heatherlynwilson.com/api/challenge-signup \
+            -H 'Content-Type: application/json' \
+            -d "{\"name\":\"Captcha Probe\",\"email\":\"captcha-probe@example.invalid\",\"challenge\":\"beginnings-genesis\",\"cf-turnstile-response\":\"$TOKEN\"}"
+          cat body2.txt; echo

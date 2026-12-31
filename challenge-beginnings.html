@@ -351,6 +351,7 @@
 <meta name="twitter:title" content="Beginnings: Meet the God who started it">
 <meta name="twitter:description" content="Genesis in a month, from the first light to a coffin in Egypt. One line a day about who God is. January 2027.">
 <meta name="twitter:image" content="https://heatherlynwilson.com/images/og-beginnings.jpg">
+<script src="/js/signup-guard.js?v=2" defer></script>
 </head>
 <body>
 
@@ -711,7 +712,7 @@ function submitChallenge(e, suffix) {
   var token = '';
   try { token = turnstile.getResponse(); } catch(err) {}
 
-  fetch('/api/challenge-signup', {
+  (window.hlwChallengeToken ? hlwChallengeToken(token) : Promise.resolve(token)).then(function (token) { return fetch('/api/challenge-signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -727,7 +728,7 @@ function submitChallenge(e, suffix) {
       source: (function(){try{var u=new URL(document.referrer);return u.origin+u.pathname}catch(e){return document.referrer||''}})(),
       utm: typeof getUtmAttribution === 'function' ? getUtmAttribution() : {}
     })
-  })
+  }); })
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (data.success) {

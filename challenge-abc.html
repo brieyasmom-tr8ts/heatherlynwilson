@@ -93,6 +93,7 @@
 <meta property="og:title" content="ABC Bible Memory Challenge: 8 Weeks, 21 Verses">
 <meta property="og:description" content="Memorize 21 Scripture verses in 8 weeks, one letter at a time. Evergreen, family-friendly, and built to actually stick.">
 <meta property="og:url" content="https://heatherlynwilson.com/challenge-abc">
+<script src="/js/signup-guard.js?v=2" defer></script>
 </head>
 <body>
 
@@ -466,7 +467,7 @@ async function submitChallenge(e, suffix) {
   }
 
   const tsToken = document.querySelector('#challengeForm' + suffix + ' .cf-turnstile [name="cf-turnstile-response"]');
-  const turnstile = tsToken ? tsToken.value : '';
+  const turnstile = window.hlwChallengeToken ? await hlwChallengeToken(tsToken ? tsToken.value : '') : (tsToken ? tsToken.value : '');
 
   try {
     const body = {

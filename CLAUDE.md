@@ -296,6 +296,14 @@ Pages**, so every `if (TURNSTILE_SECRET)` check on the site was skipped.
 - `signup_log` gets one row per attempt on both endpoints: outcome, hashed IP
   and /24 subnet (HMAC with NOTIFY_SECRET, stable across days, never the raw
   IP), user agent, country, ASN and page. Rejected rows keep no email.
+- Dec 31: Heather set `TURNSTILE_SECRET` in Pages (Production), so every
+  Turnstile check on the site is now enforced. Challenge signup pages get a
+  fresh token per try from `hlwChallengeToken()` in `js/signup-guard.js`,
+  because the top form on most challenge pages has no widget and a used token
+  fails a second try. `/api/diag` shows a `signups 24h` row (counts by form and
+  outcome). `probe-signup-captcha.yml` posts a fake token to both signup
+  endpoints and should get 403; only run it while the diag row says the
+  secret is set, or the fake token would pass the old presence-only rule.
 - A confirm-your-email (double opt-in) step was discussed and is on hold.
 
 ### Community and engagement, which is larger than it looks
