@@ -4,6 +4,7 @@ import { remapGuidedNotesOnce, rematchGuidedHighlightsOnce, rematchGuidedLooseOn
 import { gospelsEmailFixesOnce } from "./gospels-emails-2026-11-24.js";
 import { beginningsJanuaryOnce, BEGINNINGS_DRIP_EMAILS } from "./beginnings-january-2026-12-11.js";
 import { beginningsWelcomeCheckOnce } from "./beginnings-welcome-check-2026-12-15.js";
+import { groupLinkCheckOnce } from "./group-link-check-2026-12-31.js";
 import { firstPeter28DaysOnce } from "./first-peter-28-days-2026-12-15.js";
 /**
  * HeatherLynWilson.com Daily Cron Worker
@@ -78,6 +79,7 @@ export default {
     try { await beginningsJanuaryOnce(env, diagPut); } catch (e) { console.error("Beginnings January:", e.message); }
     try { await beginningsWelcomeCheckOnce(env, diagPut); } catch (e) { console.error("Beginnings welcome check:", e.message); }
     try { await firstPeter28DaysOnce(env, diagPut); } catch (e) { console.error("First Peter 28:", e.message); }
+    try { await groupLinkCheckOnce(env, diagPut); } catch (e) { console.error("Group link check:", e.message); }
     // The two main sends fire at both UTC hours (summer and winter) and run only
     // on the one that is the right Eastern hour, so they stay at 6:05am and
     // 8:05am Eastern all year (December 5 2026; before that they ran at 5:05am
