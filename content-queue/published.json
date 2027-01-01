@@ -1,15 +1,6 @@
 {
   "posts": [
     {
-      "slug": "isaiah-30-10",
-      "title": "Tell Us Nice Things",
-      "excerpt": "Do not tell us what is right. Tell us what feels good. Do not tell us the truth. Tell us what we want to hear. Thousands of years ago, this was the posture of the people God was warning. And it is the posture of most of our culture today.",
-      "publish_date": "2026-11-13",
-      "verse": "\"They tell the seers, 'Stop seeing visions!' They tell the prophets, 'Don't tell us what is right. Tell us nice things. Tell us lies.'\"",
-      "verse_ref": "Isaiah 30:10 (NLT)",
-      "description": "Thousands of years ago, people told the prophets to stop telling the truth. Today we are doing the same thing. A real God tells the truth even when we do not want to hear it."
-    },
-    {
       "slug": "isaiah-32-8",
       "title": "Generosity Has to Be Planned",
       "excerpt": "Generosity has to be planned. Otherwise it does not really happen. We can talk all day about wanting to be generous. But life keeps moving and the generous thing we said we would do never actually happens.",
@@ -179,6 +170,15 @@
       "verse": "\"The Lord is good to those who depend on him, to those who search for him.\"",
       "verse_ref": "Lamentations 3:25 (NLT)",
       "description": "Two words in this verse ask something of us. Depending is not the same as managing, and searching is not the same as hoping."
+    },
+    {
+      "slug": "faith-deeper-this-year",
+      "title": "Was Your Faith Deeper This Year Than Last Year?",
+      "excerpt": "Most of us drift into a new year without really stopping to look at the one behind us. Did I grow? Or did I just get older?",
+      "publish_date": "2027-01-01",
+      "verse": "",
+      "verse_ref": "",
+      "description": "A new year is one of the rare pauses where we get to ask whether we grew or just got older. Five things to sit down with before you plan anything else."
     }
   ]
 }
